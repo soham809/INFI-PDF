@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <defs>
+    <linearGradient id="orangeGrad" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#FFA726"/>
+      <stop offset="40%" stop-color="#FF7000"/>
+      <stop offset="100%" stop-color="#D84315"/>
+    </linearGradient>
+    <linearGradient id="darkGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#11120F"/>
+      <stop offset="100%" stop-color="#0D0E0B"/>
+    </linearGradient>
+  </defs>
+  <!-- Background squircle -->
+  <rect x="5" y="5" width="170" height="170" rx="44" fill="url(#orangeGrad)"/>
+  
+  <!-- Main dark document body -->
+  <path d="M 60 46
+           L 98 46
+           L 131 79
+           L 131 135
+           A 11 11 0 0 1 120 146
+           L 97 146
+           A 11 11 0 0 1 86 135
+           L 86 118
+           A 11 11 0 0 0 75 107
+           L 60 107
+           A 11 11 0 0 1 49 96
+           L 49 57
+           A 11 11 0 0 1 60 46 Z"
+        fill="url(#darkGrad)"/>
+
+  <!-- Folded Corner Flap: Orange dog-ear with dark shadow triangle -->
+  <!-- Flap flap crease / body -->
+  <path d="M 98 46
+           L 98 70
+           A 7 7 0 0 0 105 77
+           L 131 77
+           L 131 73
+           A 3 3 0 0 1 128 70
+           L 109 70
+           A 5 5 0 0 1 104 65
+           L 104 46
+           Z"
+        fill="url(#orangeGrad)"/>
+
+  <!-- Dark triangle inside flap fold -->
+  <path d="M 105 46
+           L 105 64
+           A 3 3 0 0 0 108 67
+           L 126 67
+           L 131 72
+           L 131 46
+           Z"
+        fill="url(#darkGrad)"/>
+</svg>
