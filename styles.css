@@ -13,6 +13,10 @@
   --surface-muted: #F3EFE6;
   --ink: #14120E;
   --ink2: #484135;
+  /* Inverted (ink-filled) button backgrounds. Dark theme swaps these to the
+     orange accent so white icon/label text stays readable. */
+  --inverse-bg: #14120E;
+  --inverse-fg: #FFFFFF;
   --muted: #8E8271;
   --line: rgba(20, 18, 14, 0.08);
   --line-strong: rgba(20, 18, 14, 0.16);
@@ -43,6 +47,10 @@
   --surface-muted: #101217;
   --ink: #F3F4F6;
   --ink2: #C7CBD6;
+  /* In dark mode --ink is near-white, so an ink-filled button with white text
+     would be invisible. Use the orange accent for inverted controls instead. */
+  --inverse-bg: #FF6A1A;
+  --inverse-fg: #FFFFFF;
   --muted: #828A9E;
   --line: rgba(255, 255, 255, 0.09);
   --line-strong: rgba(255, 255, 255, 0.18);
@@ -372,14 +380,19 @@ input, textarea, [contenteditable="true"], .file-name, .text-output-box, pre, co
 }
 
 .topbar-btn.pwa-btn {
-  background: var(--ink);
-  color: #fff;
-  border-color: var(--ink);
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+  border-color: var(--inverse-bg);
 }
 
 .topbar-btn.pwa-btn:hover {
   background: var(--orange);
   border-color: var(--orange);
+}
+
+[data-theme="dark"] .topbar-btn.pwa-btn:hover {
+  background: var(--orange-hover);
+  border-color: var(--orange-hover);
 }
 
 /* Theme Toggle Icons */
@@ -668,9 +681,9 @@ input, textarea, [contenteditable="true"], .file-name, .text-output-box, pre, co
 }
 
 .qa-pill:hover {
-  background: var(--ink);
-  color: #fff;
-  border-color: var(--ink);
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+  border-color: var(--inverse-bg);
   transform: translateY(-1px);
 }
 
@@ -1128,9 +1141,9 @@ input, textarea, [contenteditable="true"], .file-name, .text-output-box, pre, co
 }
 
 .zoom-btn:hover {
-  background: var(--ink);
-  color: #fff;
-  border-color: var(--ink);
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+  border-color: var(--inverse-bg);
 }
 
 .zoom-btn.icon {
@@ -1246,8 +1259,8 @@ input, textarea, [contenteditable="true"], .file-name, .text-output-box, pre, co
 }
 
 .dropzone .browse-pill {
-  background: var(--ink);
-  color: #fff;
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
   font-size: 12.5px;
   font-weight: 800;
   padding: 7px 16px;
@@ -1360,8 +1373,8 @@ input, textarea, [contenteditable="true"], .file-name, .text-output-box, pre, co
 }
 
 .file-btn:hover:not(:disabled) {
-  background: var(--ink);
-  color: #FFF;
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
 }
 
 .file-btn.delete:hover {
@@ -1468,9 +1481,9 @@ input[type="range"]::-webkit-slider-thumb:hover {
 }
 
 .radio-pill-group label:has(input:checked) {
-  background: var(--ink);
-  color: #fff;
-  border-color: var(--ink);
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+  border-color: var(--inverse-bg);
 }
 
 .radio-pill-group input {
@@ -1507,8 +1520,8 @@ input[type="range"]::-webkit-slider-thumb:hover {
 .btn-primary {
   height: 46px;
   padding: 0 22px;
-  background: var(--ink);
-  color: #fff;
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
   font-size: 14.5px;
   font-weight: 800;
   width: 100%;
@@ -1519,6 +1532,10 @@ input[type="range"]::-webkit-slider-thumb:hover {
   background: var(--orange);
   box-shadow: 0 6px 18px -4px rgba(232, 89, 12, 0.45);
   transform: translateY(-1px);
+}
+
+[data-theme="dark"] .btn-primary:hover {
+  background: var(--orange-hover);
 }
 
 .btn-primary:active {
@@ -1546,8 +1563,8 @@ input[type="range"]::-webkit-slider-thumb:hover {
   left: 50%;
   transform: translateX(-50%);
   z-index: 9999;
-  background: var(--ink);
-  color: #fff;
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
   font-size: 13.5px;
   font-weight: 700;
   padding: 10px 22px;
@@ -1613,9 +1630,9 @@ input[type="range"]::-webkit-slider-thumb:hover {
 }
 
 .chain-btn:hover {
-  background: var(--ink);
-  color: #fff;
-  border-color: var(--ink);
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+  border-color: var(--inverse-bg);
 }
 
 /* Tool Footer */
@@ -1804,8 +1821,8 @@ input[type="range"]::-webkit-slider-thumb:hover {
 }
 
 .exp-btn:hover {
-  background: var(--ink);
-  color: #fff;
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
 }
 
 .exp-btn.delete {
@@ -1940,9 +1957,9 @@ input[type="range"]::-webkit-slider-thumb:hover {
 }
 
 .pos-btn.active {
-  background: var(--ink);
-  color: #fff;
-  border-color: var(--ink);
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+  border-color: var(--inverse-bg);
 }
 
 /* Compare PDF Diff Viewer */
@@ -2014,8 +2031,8 @@ input[type="range"]::-webkit-slider-thumb:hover {
 
 .nup-pill.active {
   border-color: var(--orange);
-  background: var(--ink);
-  color: #fff;
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
 }
 
 /* Blank Page Remover Page Grid */
@@ -2233,8 +2250,8 @@ input[type="range"]::-webkit-slider-thumb:hover {
 
 .back-to-top:hover {
   transform: translateY(-2px);
-  background: var(--ink);
-  color: #fff;
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
 }
 
 .back-to-top[hidden] {
