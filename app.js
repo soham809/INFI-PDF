@@ -1969,21 +1969,23 @@
     wrap.innerHTML = `
       <div class="wb-section">
         <h4>Document Camera Viewfinder</h4>
+        <div id="scanErrorBanner" style="display:none;padding:12px 16px;background:rgba(220,38,38,0.1);border:1px solid rgba(220,38,38,0.3);border-radius:12px;margin-bottom:12px;font-size:13px;color:#DC2626;font-weight:600;"></div>
         <div class="scanner-video-wrap">
           <video id="scanVideo" autoplay playsinline muted></video>
           <button class="scanner-capture-btn" id="scanCaptureBtn" title="Capture Document Page" type="button"></button>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
-          <label style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px;flex-wrap:wrap;">
+          <label style="font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;cursor:pointer;">
             <input type="checkbox" id="scanBwToggle" checked> High-Contrast Document Filter
           </label>
-          <button class="cpl" id="scanCameraToggle" type="button" style="font-size:11px;padding:4px 10px;">Switch Camera</button>
+          <button class="cpl" id="scanCameraToggle" type="button">⇄ Switch Camera</button>
         </div>
       </div>
 
       <div class="wb-section" style="margin-top:14px;">
         <h4>Captured Pages (<span id="scanCount">0</span>)</h4>
         <div class="thumb-grid" id="scanThumbGrid"></div>
+        <p id="scanEmptyHint" style="font-size:12px;color:var(--muted);margin-top:8px;">Point your camera at a document and press the capture button above.</p>
       </div>
 
       <div class="wb-bottom-bar" style="margin-top:14px;">
@@ -1998,14 +2000,28 @@
     let currentFacingMode = "environment";
 
     async function startCamera() {
+      const errorBanner = wrap.querySelector("#scanErrorBanner");
+      const captureBtn = wrap.querySelector("#scanCaptureBtn");
       try {
         if (stream) stream.getTracks().forEach((t) => t.stop());
         stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: currentFacingMode, width: { ideal: 1920 }, height: { ideal: 1080 } }
         });
         video.srcObject = stream;
+        if (errorBanner) errorBanner.style.display = "none";
+        if (captureBtn) captureBtn.style.display = "block";
       } catch (err) {
-        showToast("Camera access unavailable: " + err.message);
+        const msg = err.name === "NotAllowedError"
+          ? "Camera permission denied. Please allow camera access in your browser settings and reload."
+          : err.name === "NotFoundError"
+          ? "No camera found. Please connect a camera and try again."
+          : "Camera unavailable: " + err.message;
+        if (errorBanner) {
+          errorBanner.textContent = "⚠ " + msg;
+          errorBanner.style.display = "block";
+        }
+        if (captureBtn) captureBtn.style.display = "none";
+        showToast("Camera error: " + err.name);
       }
     }
 
@@ -2051,9 +2067,11 @@
 
     function updateScannedGrid() {
       const grid = wrap.querySelector("#scanThumbGrid");
+      const hint = wrap.querySelector("#scanEmptyHint");
       grid.innerHTML = "";
       wrap.querySelector("#scanCount").textContent = scannedPages.length;
       wrap.querySelector("#scanExportPdf").disabled = scannedPages.length === 0;
+      if (hint) hint.style.display = scannedPages.length > 0 ? "none" : "block";
 
       scannedPages.forEach((c, idx) => {
         const card = document.createElement("div");
@@ -6402,16 +6420,16 @@
             </div>
           </div>
 
-          <div style="margin-top:14px;background:var(--surface-warm);padding:14px;border-radius:14px;border:1px solid var(--line);">
-            <span style="font-size:12px;font-weight:800;color:var(--ink);display:block;margin-bottom:8px;">Permissions &amp; Restrictions:</span>
-            <div style="display:flex;flex-direction:column;gap:8px;">
-              <label style="font-size:13px;font-weight:700;cursor:pointer;">
+          <div style="margin-top:14px;background:var(--surface-warm);padding:16px;border-radius:14px;border:1px solid var(--line);">
+            <span style="font-size:12px;font-weight:800;color:var(--muted);display:block;margin-bottom:12px;text-transform:uppercase;letter-spacing:0.06em;">Permissions &amp; Restrictions:</span>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <label style="font-size:13.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:10px;color:var(--ink);">
                 <input type="checkbox" id="encAllowPrint" checked> Allow High-Resolution Printing
               </label>
-              <label style="font-size:13px;font-weight:700;cursor:pointer;">
+              <label style="font-size:13.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:10px;color:var(--ink);">
                 <input type="checkbox" id="encAllowCopy"> Allow Content / Text Copying
               </label>
-              <label style="font-size:13px;font-weight:700;cursor:pointer;">
+              <label style="font-size:13.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:10px;color:var(--ink);">
                 <input type="checkbox" id="encAllowModify"> Allow Modifying &amp; Editing Annotations
               </label>
             </div>
