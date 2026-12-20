@@ -1,9 +1,10 @@
 // INFIPDF Offline Service Worker
-const CACHE_NAME = "infipdf-cache-v10";
+const CACHE_NAME = "infipdf-cache-v11";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
+  "./seo-page.css",
   "./app.js",
   "./logo.svg",
   "./qrcode.min.js",

@@ -1,0 +1,340 @@
+/* ——— INFIPDF STATIC TOOL LANDING PAGES ———
+   Shared layout styles layered on top of /styles.css design tokens.
+   Zero JS required for reading, crawling, or FAQ accordion toggle.
+*/
+
+.seo-main {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 28px 20px 64px;
+}
+
+.seo-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+
+.seo-breadcrumb a {
+  color: var(--ink2);
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.15s;
+}
+
+.seo-breadcrumb a:hover {
+  color: var(--orange);
+}
+
+.seo-breadcrumb .sep {
+  opacity: 0.45;
+}
+
+.seo-hero-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 32px;
+  box-shadow: var(--sh-card);
+  margin-bottom: 24px;
+  user-select: text;
+}
+
+.seo-hero-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.seo-hero-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+}
+
+.seo-hero-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.seo-category-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--disp);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-border);
+  color: var(--orange);
+}
+
+.seo-hero-card h1 {
+  font-family: var(--disp);
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+
+.seo-tagline {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink2);
+  max-width: 68ch;
+  margin-bottom: 22px;
+}
+
+.seo-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.seo-launch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--grad);
+  color: #FFFFFF;
+  text-decoration: none;
+  font-family: var(--disp);
+  font-weight: 700;
+  font-size: 15px;
+  padding: 13px 24px;
+  border-radius: 12px;
+  box-shadow: 0 10px 24px -8px rgba(232, 89, 12, 0.55);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.seo-launch-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -8px rgba(232, 89, 12, 0.65);
+}
+
+.seo-launch-btn:active {
+  transform: scale(0.98);
+}
+
+.seo-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-warm);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  transition: all 0.16s ease;
+}
+
+.seo-secondary-btn:hover {
+  border-color: var(--orange);
+  color: var(--orange);
+}
+
+.seo-trust-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+
+.seo-trust-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.seo-trust-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #16A34A;
+  flex-shrink: 0;
+}
+
+.seo-section {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 26px 30px;
+  margin-bottom: 22px;
+  box-shadow: var(--sh-card);
+  user-select: text;
+}
+
+.seo-section h2 {
+  font-family: var(--disp);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin-bottom: 14px;
+}
+
+.seo-intro-body p {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink2);
+  margin-bottom: 12px;
+}
+
+.seo-intro-body p:last-child {
+  margin-bottom: 0;
+}
+
+.seo-specs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.seo-spec-card {
+  background: var(--surface-warm);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+
+.seo-spec-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.seo-spec-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.seo-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.seo-faq-item {
+  background: var(--surface-warm);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+
+.seo-faq-item h3 {
+  font-family: var(--disp);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.seo-faq-item p {
+  font-size: 14.5px;
+  line-height: 1.62;
+  color: var(--ink2);
+}
+
+.seo-related-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px;
+}
+
+.seo-related-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--surface-warm);
+  border: 1px solid var(--line);
+  text-decoration: none;
+  color: var(--ink);
+  transition: all 0.16s ease;
+}
+
+.seo-related-card:hover {
+  border-color: rgba(232, 89, 12, 0.45);
+  transform: translateY(-2px);
+  box-shadow: var(--sh-card-hover);
+}
+
+.seo-related-card strong {
+  font-family: var(--disp);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.seo-related-card span {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.seo-footer {
+  max-width: 980px;
+  margin: 0 auto 36px;
+  padding: 0 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.seo-footer a {
+  color: var(--ink2);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.seo-footer a:hover {
+  color: var(--orange);
+}
+
+@media (max-width: 640px) {
+  .seo-hero-card,
+  .seo-section {
+    padding: 20px 18px;
+  }
+
+  .seo-launch-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .seo-secondary-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

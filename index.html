@@ -3,8 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>INFIPDF — Native Client-Side Document &amp; Image Studio</title>
-<meta name="description" content="INFIPDF is an all-in-one privacy-first PDF and Image editing studio with 45+ tools. e-Sign, Scan to PDF, Compare Diff, QR Studio, Merge, Compress, Convert, Crop, Watermark, and more. 100% private in your browser.">
+<title>Private PDF Editor No Signup — Free Suite | INFIPDF</title>
+<meta name="description" content="Edit, merge, compress, e-sign, and scan PDFs or images offline. 100% private, processed in your browser — files never uploaded. 45+ free tools, no signup.">
+<link rel="canonical" href="https://infi-pdf-arr.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="INFIPDF">
+<meta property="og:title" content="Private PDF Editor No Signup — Free Suite | INFIPDF">
+<meta property="og:description" content="Edit, merge, compress, e-sign, and scan PDFs or images offline. 100% private, processed in your browser — files never uploaded. 45+ free tools, no signup.">
+<meta property="og:url" content="https://infi-pdf-arr.pages.dev/">
 <meta name="theme-color" content="#FAF7F2">
 <link rel="manifest" href="manifest.json">
 
@@ -19,7 +25,7 @@
 <script src="qrcode.min.js"></script>
 <script src="jspdf.umd.min.js"></script>
 
-<link rel="stylesheet" href="styles.css?v=20261119b">
+<link rel="stylesheet" href="styles.css?v=20261220a">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="apple-touch-icon" href="logo.svg">
 </head>
@@ -212,6 +218,10 @@
   <main class="app-main" id="appMain">
     <!-- VIEW 1: HIGH-DENSITY APP GRID LAUNCHER -->
     <section id="homePage" class="page-view active">
+      <div class="home-seo-banner">
+        <h1 class="home-seo-h1">Private PDF Editor No Signup — 45+ Offline Browser Tools</h1>
+        <p class="home-seo-lead">Merge, compress, e-sign, scan, compare, crop, watermark, and convert PDFs or images directly on your device. 100% private, processed in your browser &mdash; files are never uploaded.</p>
+      </div>
       <div class="view-header">
         <div class="view-title-group">
           <h2 id="secTitle">All Tools</h2>
@@ -254,12 +264,87 @@
         <!-- Rendered by app.js -->
       </div>
 
-      <div class="empty-state" id="empty" hidden>
-        <div class="empty-icon">🔍</div>
-        <h3>No tools found</h3>
-        <p>No tool matches your current search or category filter. Try clearing your search.</p>
-        <button class="btn btn-secondary" id="emptyResetBtn" type="button">Reset Filters &amp; Search</button>
-      </div>
+      <div class="empty-state" id="empty" hidden aria-hidden="true" data-nosnippet></div>
+
+      <!-- Plain-HTML Crawl Directory for All 45 Static Tool Landing Pages -->
+      <footer class="home-seo-directory" id="homeDirectory" aria-label="Offline Tool Guides Directory">
+        <div class="home-dir-head">
+          <h2>Dedicated Offline Tool Guides &amp; Documentation</h2>
+          <span class="home-dir-sub">45 Tools &middot; 100% Client-Side &middot; Zero Server Uploads</span>
+        </div>
+        <div class="home-dir-grid">
+        <div class="home-dir-col">
+          <h3>PDF Suite</h3>
+          <ul>
+            <li><a href="/compare-pdf/">Compare Two PDFs Offline in Browser</a></li>
+            <li><a href="/merge-pdf/">Merge PDF Without Uploading Files</a></li>
+            <li><a href="/split-pdf/">Split PDF Pages Without Uploading</a></li>
+            <li><a href="/rotate-organize-pdf/">Rotate and Reorder PDF Pages Offline</a></li>
+            <li><a href="/compress-pdf/">Compress PDF Offline in Your Browser</a></li>
+            <li><a href="/add-page-numbers-pdf/">Add Page Numbers to PDF Offline</a></li>
+            <li><a href="/grayscale-pdf/">Convert PDF to Grayscale and B&amp;W Offline</a></li>
+            <li><a href="/invert-pdf-darkmode/">Invert PDF Colors for Dark Mode Reading</a></li>
+            <li><a href="/reverse-pdf/">Reverse PDF Page Order Offline</a></li>
+            <li><a href="/nup-pdf/">Print 2-Up and 4-Up PDF Handouts Offline</a></li>
+            <li><a href="/header-footer-pdf/">Add Headers and Footers to PDF Offline</a></li>
+            <li><a href="/blank-page-remover-pdf/">Remove Blank Pages From PDF Offline</a></li>
+            <li><a href="/pdf-margin-pad/">Add Margins and Padding to PDF Offline</a></li>
+          </ul>
+        </div>
+        <div class="home-dir-col">
+          <h3>Image Studio</h3>
+          <ul>
+            <li><a href="/compress-image/">Compress JPG, PNG, and WEBP Offline</a></li>
+            <li><a href="/crop-resize-image/">Crop, Resize, and Rotate Images Offline</a></li>
+            <li><a href="/rounded-corners-image/">Round Image Corners Transparent PNG Offline</a></li>
+            <li><a href="/border-frame-image/">Add White Borders to Photos Offline</a></li>
+            <li><a href="/text-caption-image/">Add Text and Meme Captions Offline</a></li>
+            <li><a href="/collage-grid-maker/">Photo Collage Grid Maker Without Uploading</a></li>
+            <li><a href="/color-palette-extractor/">Extract Hex Color Palette From Image Offline</a></li>
+            <li><a href="/flip-mirror-image/">Flip and Mirror Images Offline in Browser</a></li>
+            <li><a href="/dpi-converter-image/">Convert Image to 300 DPI Without Uploading</a></li>
+            <li><a href="/invert-image-colors/">Invert Image Colors to Negative Offline</a></li>
+          </ul>
+        </div>
+        <div class="home-dir-col">
+          <h3>Converters</h3>
+          <ul>
+            <li><a href="/scan-to-pdf/">Scan to PDF Online Free in Browser</a></li>
+            <li><a href="/image-to-pdf/">Convert Images to PDF Without Uploading</a></li>
+            <li><a href="/pdf-to-image/">Convert PDF to High-Res Images Offline</a></li>
+            <li><a href="/convert-image/">Convert PNG, JPG, and WEBP Offline</a></li>
+            <li><a href="/svg-to-png/">Convert SVG to 4K PNG Without Uploading</a></li>
+            <li><a href="/favicon-generator/">Generate Complete Favicon ZIP Pack Offline</a></li>
+            <li><a href="/extract-pdf-images/">Extract Embedded Images From PDF Offline</a></li>
+          </ul>
+        </div>
+        <div class="home-dir-col">
+          <h3>Filters &amp; FX</h3>
+          <ul>
+            <li><a href="/qr-barcode-studio/">Free QR Code Generator With No Tracking</a></li>
+            <li><a href="/image-filters/">Edit Photo Color Filters Offline in Browser</a></li>
+            <li><a href="/vignette-shadow-image/">Add Dark Vignette Effect to Photos Offline</a></li>
+            <li><a href="/censor-blur-image/">Blur and Redact Sensitive Photos Offline</a></li>
+            <li><a href="/black-and-white-image/">Black and White, Sepia &amp; Duotone Photo Editor</a></li>
+            <li><a href="/sharpen-image/">Sharpen Blurry Photos Offline in Browser</a></li>
+            <li><a href="/noise-grain-image/">Add 35mm Film Grain Texture Offline</a></li>
+          </ul>
+        </div>
+        <div class="home-dir-col">
+          <h3>Security &amp; Meta</h3>
+          <ul>
+            <li><a href="/sign-pdf/">Free e-Sign PDF With No Watermark</a></li>
+            <li><a href="/watermark-studio/">Watermark PDF and Photos Without Uploading</a></li>
+            <li><a href="/protect-pdf/">Password Protect PDF Without Uploading</a></li>
+            <li><a href="/unlock-pdf/">Unlock Password PDF Without Uploading</a></li>
+            <li><a href="/pdf-metadata/">Edit or Strip PDF Metadata Offline</a></li>
+            <li><a href="/exif-metadata-stripper/">Strip EXIF GPS Metadata From Photos Offline</a></li>
+            <li><a href="/flatten-pdf/">Flatten PDF Forms and Signatures Offline</a></li>
+            <li><a href="/extract-pdf-text/">Extract Text From PDF Without Uploading</a></li>
+          </ul>
+        </div>
+        </div>
+      </footer>
     </section>
 
     <!-- VIEW 2: DEDICATED 2-PANE STUDIO WORKSPACE -->
@@ -282,7 +367,7 @@
             <span class="nav-sep">/</span>
             <span class="kw" id="toolPageKw">TOOL</span>
             <span class="tool-nav-icon-badge" id="toolPageNavIcon"></span>
-            <h1 class="tool-nav-heading" id="toolPageHeading">Tool Title</h1>
+            <h2 class="tool-nav-heading" id="toolPageHeading">Tool Title</h2>
           </div>
 
           <div class="tool-nav-right">
@@ -426,6 +511,6 @@
 <!-- Global Toast Alert (Fixed bottom center) -->
 <div class="wb-toast" id="wbToast" hidden></div>
 
-<script src="app.js?v=20261119a"></script>
+<script src="app.js?v=20261220a"></script>
 </body>
 </html>

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rotate and Reorder PDF Offline | INFIPDF</title>
+<meta name="description" content="Visually drag, reorder, rotate 90°, or delete individual PDF pages offline. 100% private, processed in your browser—files never uploaded.">
+<link rel="canonical" href="https://infi-pdf-arr.pages.dev/rotate-organize-pdf/">
+<meta name="theme-color" content="#FAF7F2">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="INFIPDF">
+<meta property="og:title" content="Rotate and Reorder PDF Offline | INFIPDF">
+<meta property="og:description" content="Visually drag, reorder, rotate 90°, or delete individual PDF pages offline. 100% private, processed in your browser—files never uploaded.">
+<meta property="og:url" content="https://infi-pdf-arr.pages.dev/rotate-organize-pdf/">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="apple-touch-icon" href="/logo.svg">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css?v=20261220a">
+<link rel="stylesheet" href="/seo-page.css?v=20261220a">
+<script>
+(function(){
+  try {
+    var saved = localStorage.getItem("infipdf_theme");
+    if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+  } catch (e) {}
+})();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Can I rotate only one sideways page instead of the whole file?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Every page card in the visual thumbnail grid has its own 90-degree rotation button, left/right move controls, and delete option."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are page thumbnails generated on external servers?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. PDF.js renders thumbnails locally on your device, and PDF-Lib builds your final PDF entirely inside your browser."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What if I make a mistake while reorganizing?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Click Reset inside the studio toolbar at any time to restore the original page order and angles before downloading."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does rotating change the quality of text or vector graphics?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Rotation writes clean page orientation metadata without re-compressing or blurring text."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <i class="blob b1"></i>
+  <i class="blob b2"></i>
+  <i class="blob b3"></i>
+  <i class="dots"></i>
+  <i class="grain"></i>
+</div>
+
+<header class="app-topbar">
+  <div class="topbar-left">
+    <a href="/" class="topbar-brand" aria-label="INFIPDF Home">
+      <img class="topbar-logo" src="/logo.svg" alt="INFIPDF Logo" width="34" height="34">
+      <span class="topbar-title">INFIPDF</span>
+    </a>
+  </div>
+  <div class="topbar-right">
+    <a href="/" class="topbar-btn">All 45+ Tools</a>
+    <a href="/#/rotate-organize-pdf" class="topbar-btn" style="background:var(--grad);color:#fff;border-color:transparent;">Launch Tool</a>
+  </div>
+</header>
+
+<main class="seo-main">
+  <nav class="seo-breadcrumb" aria-label="Breadcrumb">
+    <a href="/">INFIPDF Home</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <span>PDF Suite</span>
+    <span class="sep" aria-hidden="true">/</span>
+    <span aria-current="page">Rotate &amp; Organize PDF</span>
+  </nav>
+
+  <section class="seo-hero-card">
+    <div class="seo-hero-top">
+      <div class="card-icon-badge badge-pdf seo-hero-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M15 4a4.5 4.5 0 0 1 4.5 4.5v1.5"/><path d="M16.5 8.5L19.5 10l3-1.5"/></svg></div>
+      <span class="seo-category-pill">PDF Suite &middot; In-Browser Engine</span>
+    </div>
+    <h1>Rotate and Reorder PDF Pages Offline</h1>
+    <p class="seo-tagline">Fix sideways scans, rearrange shuffled chapters, and remove unwanted sheets using an interactive page thumbnail grid.</p>
+    <div class="seo-cta-row">
+      <a class="seo-launch-btn" href="/#/rotate-organize-pdf">Open Rotate &amp; Organize PDF in INFIPDF &rarr;</a>
+      <a class="seo-secondary-btn" href="/">Browse All 45+ Offline Tools</a>
+    </div>
+    <div class="seo-trust-row">
+      <span class="seo-trust-item"><i class="seo-trust-dot" aria-hidden="true"></i> 100% Private</span>
+      <span class="seo-trust-item"><i class="seo-trust-dot" aria-hidden="true"></i> Processed in Your Browser</span>
+      <span class="seo-trust-item"><i class="seo-trust-dot" aria-hidden="true"></i> Files Never Uploaded</span>
+      <span class="seo-trust-item"><i class="seo-trust-dot" aria-hidden="true"></i> No Signup Required</span>
+    </div>
+  </section>
+
+  <section class="seo-section seo-intro">
+    <h2>How Rotate &amp; Organize PDF Works Offline</h2>
+    <div class="seo-intro-body">
+      <p>Sideways scanner imports and out-of-order handouts happen constantly, yet desktop viewers often lock page organization behind paid subscriptions. INFIPDF renders a clear visual grid of every PDF page inside your browser so you can fix orientation and order in seconds.</p>
+        <p>Load your PDF into Rotate &amp; Organize PDF Pages to see live thumbnail previews for each sheet. Click the rotate button on upside-down or landscape pages to turn them in 90-degree steps, shift pages left or right to reorder sections, or remove cover sheets you no longer need before saving.</p>
+        <p>Both thumbnail rendering and final PDF assembly execute completely client-side with zero uploads or temporary cloud copies. Once organized, save your finished file locally or chain immediately into Compress PDF or Add Page Numbers.</p>
+    </div>
+    <div class="seo-specs-grid">
+      <div class="seo-spec-card">
+          <span class="seo-spec-label">Visual Grid</span>
+          <span class="seo-spec-value">Live Per-Page Canvas Thumbnails</span>
+        </div>
+        <div class="seo-spec-card">
+          <span class="seo-spec-label">Actions</span>
+          <span class="seo-spec-value">Rotate 90° · Move Left/Right · Delete</span>
+        </div>
+        <div class="seo-spec-card">
+          <span class="seo-spec-label">Output</span>
+          <span class="seo-spec-value">Updated Multi-Page PDF</span>
+        </div>
+    </div>
+  </section>
+
+  <section class="seo-section">
+    <h2>Frequently Asked Questions</h2>
+    <div class="seo-faq-list">
+      <article class="seo-faq-item">
+          <h3>Can I rotate only one sideways page instead of the whole file?</h3>
+          <p>Yes. Every page card in the visual thumbnail grid has its own 90-degree rotation button, left/right move controls, and delete option.</p>
+        </article>
+        <article class="seo-faq-item">
+          <h3>Are page thumbnails generated on external servers?</h3>
+          <p>No. PDF.js renders thumbnails locally on your device, and PDF-Lib builds your final PDF entirely inside your browser.</p>
+        </article>
+        <article class="seo-faq-item">
+          <h3>What if I make a mistake while reorganizing?</h3>
+          <p>Click Reset inside the studio toolbar at any time to restore the original page order and angles before downloading.</p>
+        </article>
+        <article class="seo-faq-item">
+          <h3>Does rotating change the quality of text or vector graphics?</h3>
+          <p>No. Rotation writes clean page orientation metadata without re-compressing or blurring text.</p>
+        </article>
+    </div>
+  </section>
+
+  <nav class="seo-section seo-related" aria-label="Related Tools">
+    <h2>Related Offline Tools</h2>
+    <div class="seo-related-grid">
+      <a class="seo-related-card" href="/merge-pdf/">
+          <strong>Merge PDF Without Uploading Files</strong>
+          <span>Combine multiple PDF documents into one ordered file directly in browser memory with instant page count verification.</span>
+        </a>
+        <a class="seo-related-card" href="/split-pdf/">
+          <strong>Split PDF Pages Without Uploading</strong>
+          <span>Extract exact page ranges or burst a multi-page PDF into single-page PDF files packaged inside one convenient ZIP archive.</span>
+        </a>
+        <a class="seo-related-card" href="/reverse-pdf/">
+          <strong>Reverse PDF Page Order Offline</strong>
+          <span>Instantly reverse page sequences from N down to 1 to rescue backwards duplex scanner feeds without losing vector clarity.</span>
+        </a>
+        <a class="seo-related-card" href="/blank-page-remover-pdf/">
+          <strong>Remove Blank Pages From PDF Offline</strong>
+          <span>Automatically detect empty or faint-bleed duplex scan sheets with an adjustable whiteness sensitivity slider and export clean PDFs.</span>
+        </a>
+        <a class="seo-related-card" href="/compress-pdf/">
+          <strong>Compress PDF Offline in Your Browser</strong>
+          <span>Downsample heavy scanned pages and bloated attachments to hit email or portal file limits privately without cloud queues.</span>
+        </a>
+    </div>
+  </nav>
+</main>
+
+<footer class="seo-footer">
+  <span>INFIPDF &middot; 100% Client-Side PDF &amp; Image Studio &middot; No Server Uploads</span>
+  <a href="/">Return to All 45+ Tools &rarr;</a>
+</footer>
+</body>
+</html>

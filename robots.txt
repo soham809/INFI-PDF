@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://infi-pdf-arr.pages.dev/sitemap.xml

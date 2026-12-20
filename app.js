@@ -1149,7 +1149,57 @@
     });
 
     const empty = $("empty");
-    if (empty) empty.hidden = filtered.length > 0;
+    if (empty) {
+      if (filtered.length > 0) {
+        empty.hidden = true;
+        empty.setAttribute("aria-hidden", "true");
+        if (empty.hasChildNodes()) empty.innerHTML = "";
+      } else {
+        empty.hidden = false;
+        empty.removeAttribute("aria-hidden");
+        if (!empty.hasChildNodes()) {
+          empty.innerHTML = `
+            <div class="empty-icon" aria-hidden="true">🔍</div>
+            <h3>No tools found</h3>
+            <p>No tool matches your current search or category filter. Try clearing your search.</p>
+            <button class="btn btn-secondary" id="emptyResetBtn" type="button">Reset Filters &amp; Search</button>
+          `;
+          const resetBtn = empty.querySelector("#emptyResetBtn");
+          if (resetBtn) {
+            resetBtn.addEventListener("click", () => {
+              const qInput = $("q");
+              const clearBtn = $("searchClear");
+              if (qInput) qInput.value = "";
+              if (clearBtn) clearBtn.hidden = true;
+              currentFilter = "all";
+              syncActiveFilterState("all");
+              renderList();
+            });
+          }
+        }
+      }
+    }
+  }
+
+  function syncActiveFilterState(filter) {
+    const sidebarItems = document.querySelectorAll("#sidebarNav .sidebar-nav-item");
+    const mobileTabBtns = document.querySelectorAll("#mobileTabBar .tab-btn");
+    sidebarItems.forEach((i) => i.classList.toggle("active", i.getAttribute("data-filter") === filter));
+    mobileTabBtns.forEach((i) => i.classList.toggle("active", i.getAttribute("data-filter") === filter));
+
+    const titleEl = $("secTitle");
+    if (titleEl) {
+      switch (filter) {
+        case "all": titleEl.textContent = "All Tools"; break;
+        case "starred": titleEl.textContent = "Starred & Pinned Tools"; break;
+        case "pdf": titleEl.textContent = "PDF Suite"; break;
+        case "image": titleEl.textContent = "Image Studio"; break;
+        case "convert": titleEl.textContent = "Converters"; break;
+        case "edit": titleEl.textContent = "Filters & FX"; break;
+        case "security": titleEl.textContent = "Security & Metadata"; break;
+        default: titleEl.textContent = "All Tools"; break;
+      }
+    }
   }
 
   // -------------------------------------------------------------
@@ -1182,25 +1232,6 @@
       });
     });
 
-    function syncActiveFilterState(filter) {
-      sidebarItems.forEach((i) => i.classList.toggle("active", i.getAttribute("data-filter") === filter));
-      mobileTabBtns.forEach((i) => i.classList.toggle("active", i.getAttribute("data-filter") === filter));
-
-      const titleEl = $("secTitle");
-      if (titleEl) {
-        switch (filter) {
-          case "all": titleEl.textContent = "All Tools"; break;
-          case "starred": titleEl.textContent = "Starred & Pinned Tools"; break;
-          case "pdf": titleEl.textContent = "PDF Suite"; break;
-          case "image": titleEl.textContent = "Image Studio"; break;
-          case "convert": titleEl.textContent = "Converters"; break;
-          case "edit": titleEl.textContent = "Filters & FX"; break;
-          case "security": titleEl.textContent = "Security & Metadata"; break;
-          default: titleEl.textContent = "All Tools"; break;
-        }
-      }
-    }
-
     // Spotlight search input
     const qInput = $("q");
     if (qInput) {
@@ -1216,17 +1247,6 @@
         clearBtn.hidden = true;
         renderList();
         qInput.focus();
-      });
-    }
-
-    const emptyResetBtn = $("emptyResetBtn");
-    if (emptyResetBtn && qInput) {
-      emptyResetBtn.addEventListener("click", () => {
-        qInput.value = "";
-        if (clearBtn) clearBtn.hidden = true;
-        currentFilter = "all";
-        syncActiveFilterState("all");
-        renderList();
       });
     }
 
@@ -1425,14 +1445,15 @@
     if (homePage) homePage.hidden = false;
     if (toolPage) toolPage.hidden = true;
 
-    document.title = "INFIPDF — Native Client-Side Document & Image Studio";
+    document.title = "Private PDF Editor No Signup — Free Suite | INFIPDF";
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   function navigateToTool(tool) {
     activeTool = tool;
     const targetHash = "#" + tool.slug;
-    if (location.hash !== targetHash) {
+    const curHashSlug = (location.hash || "").replace(/^#\/?/, "").toLowerCase().trim();
+    if (curHashSlug !== tool.slug) {
       history.pushState(null, "", targetHash);
     }
 

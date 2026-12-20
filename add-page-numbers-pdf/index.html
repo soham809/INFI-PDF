@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Add Page Numbers to PDF Offline | INFIPDF</title>
+<meta name="description" content="Stamp customizable PDF page numbers (Page 1 of 10) at any corner offline. 100% private, processed in your browser—files never uploaded.">
+<link rel="canonical" href="https://infi-pdf-arr.pages.dev/add-page-numbers-pdf/">
+<meta name="theme-color" content="#FAF7F2">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="INFIPDF">
+<meta property="og:title" content="Add Page Numbers to PDF Offline | INFIPDF">
+<meta property="og:description" content="Stamp customizable PDF page numbers (Page 1 of 10) at any corner offline. 100% private, processed in your browser—files never uploaded.">
+<meta property="og:url" content="https://infi-pdf-arr.pages.dev/add-page-numbers-pdf/">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="apple-touch-icon" href="/logo.svg">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css?v=20261220a">
+<link rel="stylesheet" href="/seo-page.css?v=20261220a">
+<script>
+(function(){
+  try {
+    var saved = localStorage.getItem("infipdf_theme");
+    if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+  } catch (e) {}
+})();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Can I customize how page numbers look on the PDF?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Choose between patterns like 'Page {n} of {total}' or minimal '- {n} -' stamps, select top or bottom corner placement, and adjust font size."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does adding page numbers work on merged multi-source PDFs?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. It numbers every page sequentially from 1 to the total page count regardless of how the document was originally assembled."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are my documents uploaded to apply pagination?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Everything is processed in your browser using PDF-Lib—files never leave your computer."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will adding page numbers blur existing vector text?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Numbers are drawn cleanly as native PDF vector text right on top of existing pages."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <i class="blob b1"></i>
+  <i class="blob b2"></i>
+  <i class="blob b3"></i>
+  <i class="dots"></i>
+  <i class="grain"></i>
+</div>
+
+<header class="app-topbar">
+  <div class="topbar-left">
+    <a href="/" class="topbar-brand" aria-label="INFIPDF Home">
+      <img class="topbar-logo" src="/logo.svg" alt="INFIPDF Logo" width="34" height="34">
+      <span class="topbar-title">INFIPDF</span>
+    </a>
+  </div>
+  <div class="topbar-right">
+    <a href="/" class="topbar-btn">All 45+ Tools</a>
+    <a href="/#/add-page-numbers-pdf" class="topbar-btn" style="background:var(--grad);color:#fff;border-color:transparent;">Launch Tool</a>
+  </div>
+</header>
+
+<main class="seo-main">
+  <nav class="seo-breadcrumb" aria-label="Breadcrumb">
+    <a href="/">INFIPDF Home</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <span>PDF Suite</span>
+    <span class="sep" aria-hidden="true">/</span>
+    <span aria-current="page">Page Numbers PDF</span>
+  </nav>
+
+  <section class="seo-hero-card">
+    <div class="seo-hero-top">
+      <div class="card-icon-badge badge-pdf seo-hero-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M10 13v6"/><path d="M13 13v6"/><path d="M8.5 15h6"/><path d="M8.5 17.5h6"/></svg></div>
+      <span class="seo-category-pill">PDF Suite &middot; In-Browser Engine</span>
+    </div>
+    <h1>Add Page Numbers to PDF Offline</h1>
+    <p class="seo-tagline">Paginate academic theses, proposals, and legal bundles cleanly with custom number formats, corner alignment, and typography sizing.</p>
+    <div class="seo-cta-row">
+      <a class="seo-launch-btn" href="/#/add-page-numbers-pdf">Open Page Numbers PDF in INFIPDF &rarr;</a>
+      <a class="seo-secondary-btn" href="/">Browse All 45+ Offline Tools</a>
+    </div>
+    <div class="seo-trust-row">
+      <span class="seo-trust-item"><i class="seo-trust-dot" aria-hidden="true"></i> 100% Private</span>
+      <span class="seo-trust-item"><i class="seo-trust-dot" aria-hidden="true"></i> Processed in Your Browser</span>
+      <span class="seo-trust-item"><i class="seo-trust-dot" aria-hidden="true"></i> Files Never Uploaded</span>
+      <span class="seo-trust-item"><i class="seo-trust-dot" aria-hidden="true"></i> No Signup Required</span>
+    </div>
+  </section>
+
+  <section class="seo-section seo-intro">
+    <h2>How Page Numbers PDF Works Offline</h2>
+    <div class="seo-intro-body">
+      <p>Merged PDFs built from separate exports often lack continuous numbering, leaving readers lost in unnumbered drafts. INFIPDF lets you stamp clean, consistent pagination across every page without opening heavy desktop publishing software.</p>
+        <p>Launch Add Page Numbers to PDF, drop your document into the workspace, pick a placement option such as Bottom Center, Bottom Right, Bottom Left, or Top Right, and choose a format pattern like &#x27;Page {n} of {total}&#x27; or &#x27;- {n} -&#x27;. Fine-tune the font size and click Apply Numbers &amp; Download.</p>
+        <p>Every number stamps directly onto native PDF layers locally inside your browser so your files stay strictly on your machine from start to finish. Pair numbered bundles immediately with Headers &amp; Footers or Password Protection offline.</p>
+    </div>
+    <div class="seo-specs-grid">
+      <div class="seo-spec-card">
+          <span class="seo-spec-label">Alignment</span>
+          <span class="seo-spec-value">Bottom Center · Corners · Headers</span>
+        </div>
+        <div class="seo-spec-card">
+          <span class="seo-spec-label">Format Presets</span>
+          <span class="seo-spec-value">Page {n} of {total} · - {n} -</span>
+        </div>
+        <div class="seo-spec-card">
+          <span class="seo-spec-label">Font Sizing</span>
+          <span class="seo-spec-value">Customizable Point Sizes</span>
+        </div>
+    </div>
+  </section>
+
+  <section class="seo-section">
+    <h2>Frequently Asked Questions</h2>
+    <div class="seo-faq-list">
+      <article class="seo-faq-item">
+          <h3>Can I customize how page numbers look on the PDF?</h3>
+          <p>Yes. Choose between patterns like &#x27;Page {n} of {total}&#x27; or minimal &#x27;- {n} -&#x27; stamps, select top or bottom corner placement, and adjust font size.</p>
+        </article>
+        <article class="seo-faq-item">
+          <h3>Does adding page numbers work on merged multi-source PDFs?</h3>
+          <p>Yes. It numbers every page sequentially from 1 to the total page count regardless of how the document was originally assembled.</p>
+        </article>
+        <article class="seo-faq-item">
+          <h3>Are my documents uploaded to apply pagination?</h3>
+          <p>No. Everything is processed in your browser using PDF-Lib—files never leave your computer.</p>
+        </article>
+        <article class="seo-faq-item">
+          <h3>Will adding page numbers blur existing vector text?</h3>
+          <p>No. Numbers are drawn cleanly as native PDF vector text right on top of existing pages.</p>
+        </article>
+    </div>
+  </section>
+
+  <nav class="seo-section seo-related" aria-label="Related Tools">
+    <h2>Related Offline Tools</h2>
+    <div class="seo-related-grid">
+      <a class="seo-related-card" href="/header-footer-pdf/">
+          <strong>Add Headers and Footers to PDF Offline</strong>
+          <span>Apply uniform document headers, timestamps, author labels, and dynamic {page} of {total} footers across every PDF page in browser.</span>
+        </a>
+        <a class="seo-related-card" href="/merge-pdf/">
+          <strong>Merge PDF Without Uploading Files</strong>
+          <span>Combine multiple PDF documents into one ordered file directly in browser memory with instant page count verification.</span>
+        </a>
+        <a class="seo-related-card" href="/pdf-margin-pad/">
+          <strong>Add Margins and Padding to PDF Offline</strong>
+          <span>Increase page dimensions and insert clean white or warm porcelain gutters around dense PDF pages without clipping text.</span>
+        </a>
+        <a class="seo-related-card" href="/nup-pdf/">
+          <strong>Print 2-Up and 4-Up PDF Handouts Offline</strong>
+          <span>Combine multiple lecture slides, flashcards, or cheat sheets onto a single landscape or portrait page in local browser memory.</span>
+        </a>
+        <a class="seo-related-card" href="/watermark-studio/">
+          <strong>Watermark PDF and Photos Without Uploading</strong>
+          <span>Protect drafts, portfolios, and confidential documents with custom diagonal text or transparent PNG logo stamps locally in browser.</span>
+        </a>
+    </div>
+  </nav>
+</main>
+
+<footer class="seo-footer">
+  <span>INFIPDF &middot; 100% Client-Side PDF &amp; Image Studio &middot; No Server Uploads</span>
+  <a href="/">Return to All 45+ Tools &rarr;</a>
+</footer>
+</body>
+</html>
