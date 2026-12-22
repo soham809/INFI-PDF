@@ -11,6 +11,7 @@
 
   const {
     registerTool,
+    renderControlField,
     ensureLibs,
     registerCleanup,
     esc,
@@ -90,18 +91,22 @@
       <div class="wb-section">
         <h4>QR Code Generator &amp; Designer</h4>
         <div class="control-grid">
-          <div class="control-field" style="grid-column:span 2;">
-            <label for="qrText">Text, Website URL, or Wi-Fi String</label>
-            <input type="text" id="qrText" value="https://infipdf.studio" placeholder="Enter URL, text, phone...">
-          </div>
-          <div class="control-field">
-            <label for="qrDark">QR Code Color (Dark)</label>
-            <input type="color" id="qrDark" value="#14120E" style="height:44px;padding:4px;width:100%;border-radius:12px;border:1px solid var(--line-strong);background:var(--surface-warm);">
-          </div>
-          <div class="control-field">
-            <label for="qrLight">Background Color (Light)</label>
-            <input type="color" id="qrLight" value="#FFFFFF" style="height:44px;padding:4px;width:100%;border-radius:12px;border:1px solid var(--line-strong);background:var(--surface-warm);">
-          </div>
+          ${renderControlField({
+            id: "qrText",
+            label: "Text, Website URL, or Wi-Fi String",
+            fieldStyle: "grid-column:span 2;",
+            controlHtml: `<input type="text" id="qrText" value="https://infipdf.studio" placeholder="Enter URL, text, phone...">`
+          })}
+          ${renderControlField({
+            id: "qrDark",
+            label: "QR Code Color (Dark)",
+            controlHtml: `<input type="color" id="qrDark" value="#14120E" style="height:44px;padding:4px;width:100%;border-radius:12px;border:1px solid var(--line-strong);background:var(--surface-warm);">`
+          })}
+          ${renderControlField({
+            id: "qrLight",
+            label: "Background Color (Light)",
+            controlHtml: `<input type="color" id="qrLight" value="#FFFFFF" style="height:44px;padding:4px;width:100%;border-radius:12px;border:1px solid var(--line-strong);background:var(--surface-warm);">`
+          })}
         </div>
 
         <div class="qr-preview-box">
@@ -121,24 +126,27 @@
         <div id="qrPdfControls" style="display:none;margin-top:12px;">
           <p id="qrPdfInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:10px;"></p>
           <div class="control-grid">
-            <div class="control-field">
-              <label for="qrPdfPage">Target Page</label>
-              <input type="number" id="qrPdfPage" min="1" value="1">
-            </div>
-            <div class="control-field">
-              <label for="qrPdfPos">Placement Corner</label>
-              <select id="qrPdfPos">
+            ${renderControlField({
+              id: "qrPdfPage",
+              label: "Target Page",
+              controlHtml: `<input type="number" id="qrPdfPage" min="1" value="1">`
+            })}
+            ${renderControlField({
+              id: "qrPdfPos",
+              label: "Placement Corner",
+              controlHtml: `<select id="qrPdfPos">
                 <option value="bottom-right" selected>Bottom Right</option>
                 <option value="bottom-left">Bottom Left</option>
                 <option value="top-right">Top Right</option>
                 <option value="top-left">Top Left</option>
                 <option value="center">Center</option>
-              </select>
-            </div>
-            <div class="control-field">
-              <label for="qrPdfSize">Stamp Size (pt)</label>
-              <input type="number" id="qrPdfSize" min="36" max="300" value="96">
-            </div>
+              </select>`
+            })}
+            ${renderControlField({
+              id: "qrPdfSize",
+              label: "Stamp Size (pt)",
+              controlHtml: `<input type="number" id="qrPdfSize" min="36" max="300" value="96">`
+            })}
           </div>
           <div class="wb-bottom-bar" style="margin-top:12px;">
             <button class="btn btn-secondary" id="qrPdfResetBtn" type="button">Remove PDF</button>
@@ -371,34 +379,55 @@
           </div>
 
           <div class="filter-sliders-grid" style="margin-top:16px;">
-            <div class="control-field">
-              <label for="slBright">Brightness: <span id="valBright" class="label-val">100%</span></label>
-              <input type="range" id="slBright" min="20" max="200" value="100">
-            </div>
-            <div class="control-field">
-              <label for="slContrast">Contrast: <span id="valContrast" class="label-val">100%</span></label>
-              <input type="range" id="slContrast" min="30" max="200" value="100">
-            </div>
-            <div class="control-field">
-              <label for="slSat">Saturation: <span id="valSat" class="label-val">100%</span></label>
-              <input type="range" id="slSat" min="0" max="250" value="100">
-            </div>
-            <div class="control-field">
-              <label for="slSepia">Sepia / Warmth: <span id="valSepia" class="label-val">0%</span></label>
-              <input type="range" id="slSepia" min="0" max="100" value="0">
-            </div>
-            <div class="control-field">
-              <label for="slHue">Hue Shift: <span id="valHue" class="label-val">0°</span></label>
-              <input type="range" id="slHue" min="0" max="360" value="0">
-            </div>
-            <div class="control-field">
-              <label for="slBlur">Soft Blur: <span id="valBlur" class="label-val">0px</span></label>
-              <input type="range" id="slBlur" min="0" max="15" value="0">
-            </div>
-            <div class="control-field">
-              <label for="slInvert">Invert: <span id="valInvert" class="label-val">0%</span></label>
-              <input type="range" id="slInvert" min="0" max="100" value="0">
-            </div>
+            ${renderControlField({
+              id: "slBright",
+              label: "Brightness",
+              valueId: "valBright",
+              valueText: "100%",
+              controlHtml: `<input type="range" id="slBright" min="20" max="200" value="100">`
+            })}
+            ${renderControlField({
+              id: "slContrast",
+              label: "Contrast",
+              valueId: "valContrast",
+              valueText: "100%",
+              controlHtml: `<input type="range" id="slContrast" min="30" max="200" value="100">`
+            })}
+            ${renderControlField({
+              id: "slSat",
+              label: "Saturation",
+              valueId: "valSat",
+              valueText: "100%",
+              controlHtml: `<input type="range" id="slSat" min="0" max="250" value="100">`
+            })}
+            ${renderControlField({
+              id: "slSepia",
+              label: "Sepia / Warmth",
+              valueId: "valSepia",
+              valueText: "0%",
+              controlHtml: `<input type="range" id="slSepia" min="0" max="100" value="0">`
+            })}
+            ${renderControlField({
+              id: "slHue",
+              label: "Hue Shift",
+              valueId: "valHue",
+              valueText: "0°",
+              controlHtml: `<input type="range" id="slHue" min="0" max="360" value="0">`
+            })}
+            ${renderControlField({
+              id: "slBlur",
+              label: "Soft Blur",
+              valueId: "valBlur",
+              valueText: "0px",
+              controlHtml: `<input type="range" id="slBlur" min="0" max="15" value="0">`
+            })}
+            ${renderControlField({
+              id: "slInvert",
+              label: "Invert",
+              valueId: "valInvert",
+              valueText: "0%",
+              controlHtml: `<input type="range" id="slInvert" min="0" max="100" value="0">`
+            })}
           </div>
 
           <div class="crop-preview-wrap" style="margin-top:16px;">
@@ -575,10 +604,14 @@
             <label for="redactPixelate"><input type="radio" id="redactPixelate" name="redactStyle" value="pixelate"> 🔲 Pixelate</label>
             <label for="redactBlack"><input type="radio" id="redactBlack" name="redactStyle" value="black"> ⬛ Solid Black</label>
           </div>
-          <div class="control-field" style="margin-top:12px;">
-            <label for="censorStrength">Blur / Pixel Size: <span class="label-val" id="valCensorStrength">16</span></label>
-            <input type="range" id="censorStrength" min="4" max="40" value="16">
-          </div>
+          ${renderControlField({
+            id: "censorStrength",
+            label: "Blur / Pixel Size",
+            valueId: "valCensorStrength",
+            valueText: "16",
+            fieldStyle: "margin-top:12px;",
+            controlHtml: `<input type="range" id="censorStrength" min="4" max="40" value="16">`
+          })}
         </div>
         <div class="inspector-section">
           <h4>Active Redactions (<span id="redactCount">0</span>)</h4>
@@ -793,22 +826,32 @@
           </div>
 
           <div class="control-grid" style="margin-top:14px;">
-            <div class="control-field" id="duoColor1Field">
-              <label for="duoDark">Shadow Tint Color</label>
-              <input type="color" id="duoDark" value="#0F172A" style="height:44px;padding:4px;width:100%;border-radius:12px;border:1px solid var(--line-strong);background:var(--surface-warm);">
-            </div>
-            <div class="control-field" id="duoColor2Field">
-              <label for="duoLight">Highlight Tint Color</label>
-              <input type="color" id="duoLight" value="#E8590C" style="height:44px;padding:4px;width:100%;border-radius:12px;border:1px solid var(--line-strong);background:var(--surface-warm);">
-            </div>
-            <div class="control-field">
-              <label for="bwContrast">Contrast Boost: <span id="valBwContrast" class="label-val">125%</span></label>
-              <input type="range" id="bwContrast" min="50" max="200" value="125">
-            </div>
-            <div class="control-field">
-              <label for="bwGrain">Silver Halide Grain: <span id="valBwGrain" class="label-val">20%</span></label>
-              <input type="range" id="bwGrain" min="0" max="80" value="20">
-            </div>
+            ${renderControlField({
+              id: "duoDark",
+              label: "Shadow Tint Color",
+              fieldId: "duoColor1Field",
+              controlHtml: `<input type="color" id="duoDark" value="#0F172A" style="height:44px;padding:4px;width:100%;border-radius:12px;border:1px solid var(--line-strong);background:var(--surface-warm);">`
+            })}
+            ${renderControlField({
+              id: "duoLight",
+              label: "Highlight Tint Color",
+              fieldId: "duoColor2Field",
+              controlHtml: `<input type="color" id="duoLight" value="#E8590C" style="height:44px;padding:4px;width:100%;border-radius:12px;border:1px solid var(--line-strong);background:var(--surface-warm);">`
+            })}
+            ${renderControlField({
+              id: "bwContrast",
+              label: "Contrast Boost",
+              valueId: "valBwContrast",
+              valueText: "125%",
+              controlHtml: `<input type="range" id="bwContrast" min="50" max="200" value="125">`
+            })}
+            ${renderControlField({
+              id: "bwGrain",
+              label: "Silver Halide Grain",
+              valueId: "valBwGrain",
+              valueText: "20%",
+              controlHtml: `<input type="range" id="bwGrain" min="0" max="80" value="20">`
+            })}
           </div>
 
           <div class="crop-preview-wrap" style="margin-top:16px;">
@@ -993,10 +1036,13 @@
       <div class="studio-inspector">
         <div class="inspector-section">
           <h4>Sharpening Controls</h4>
-          <div class="control-field">
-            <label for="sharpSlider">Intensity: <span class="label-val" id="valSharp">100%</span></label>
-            <input type="range" id="sharpSlider" min="0" max="200" value="100">
-          </div>
+          ${renderControlField({
+            id: "sharpSlider",
+            label: "Intensity",
+            valueId: "valSharp",
+            valueText: "100%",
+            controlHtml: `<input type="range" id="sharpSlider" min="0" max="200" value="100">`
+          })}
           <div class="radio-pill-group" style="margin-top:10px;">
             <label for="sharpPreset50"><input type="radio" id="sharpPreset50" name="sharpPreset" value="50"> 50% Soft</label>
             <label for="sharpPreset100"><input type="radio" id="sharpPreset100" name="sharpPreset" value="100" checked> 100% Normal</label>
@@ -1143,19 +1189,23 @@
         <div id="grainOptions" style="display:none;margin-top:14px;">
           <p id="grainFileInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:8px;"></p>
           <div class="control-grid">
-            <div class="control-field">
-              <label for="grainType">Film Stock Emulation</label>
-              <select id="grainType">
+            ${renderControlField({
+              id: "grainType",
+              label: "Film Stock Emulation",
+              controlHtml: `<select id="grainType">
                 <option value="35mm" selected>Kodak Portra 35mm (Fine Grain)</option>
                 <option value="16mm">Cinematic 16mm (Medium Grain)</option>
                 <option value="8mm">Super 8 Vintage (Coarse / Gritty)</option>
                 <option value="linen">Linen Paper Texture</option>
-              </select>
-            </div>
-            <div class="control-field">
-              <label for="grainAmount">Grain Amount: <span id="valGrainAmount" class="label-val">35%</span></label>
-              <input type="range" id="grainAmount" min="5" max="100" value="35">
-            </div>
+              </select>`
+            })}
+            ${renderControlField({
+              id: "grainAmount",
+              label: "Grain Amount",
+              valueId: "valGrainAmount",
+              valueText: "35%",
+              controlHtml: `<input type="range" id="grainAmount" min="5" max="100" value="35">`
+            })}
             <div class="control-field" style="display:flex;align-items:center;">
               <label for="grainColor" style="cursor:pointer;font-size:13px;font-weight:700;">
                 <input type="checkbox" id="grainColor"> Color Noise (Chroma Grain)

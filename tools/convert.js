@@ -15,6 +15,7 @@
     registerCleanup,
     esc,
     formatBytes,
+    renderControlField,
     debounce,
     canvasToBytes,
     createDropzone,
@@ -284,30 +285,33 @@
     settingsSec.innerHTML = `
       <h4>PDF Page Settings</h4>
       <div class="control-grid">
-        <div class="control-field">
-          <label for="imgPdfSize">Page Format</label>
-          <select id="imgPdfSize">
+        ${renderControlField({
+          id: "imgPdfSize",
+          label: "Page Format",
+          controlHtml: `<select id="imgPdfSize">
             <option value="fit" selected>Fit Page to Image Dimensions</option>
             <option value="a4">A4 (210 × 297 mm)</option>
             <option value="letter">US Letter (8.5 × 11 in)</option>
-          </select>
-        </div>
-        <div class="control-field">
-          <label for="imgPdfOrient">Page Orientation</label>
-          <select id="imgPdfOrient">
+          </select>`
+        })}
+        ${renderControlField({
+          id: "imgPdfOrient",
+          label: "Page Orientation",
+          controlHtml: `<select id="imgPdfOrient">
             <option value="auto" selected>Auto (Match Image Ratio)</option>
             <option value="portrait">Portrait</option>
             <option value="landscape">Landscape</option>
-          </select>
-        </div>
-        <div class="control-field">
-          <label for="imgPdfMargin">Margin Spacing</label>
-          <select id="imgPdfMargin">
+          </select>`
+        })}
+        ${renderControlField({
+          id: "imgPdfMargin",
+          label: "Margin Spacing",
+          controlHtml: `<select id="imgPdfMargin">
             <option value="0" selected>None (0 pt)</option>
             <option value="15">Small (15 pt)</option>
             <option value="30">Standard (30 pt)</option>
-          </select>
-        </div>
+          </select>`
+        })}
       </div>
       <div style="margin-top:16px;">
         <h4 style="margin-bottom:8px;">Images (<span id="imgCount">0</span>)</h4>
@@ -551,22 +555,24 @@
     previewSec.innerHTML = `
       <h4>Export Settings &amp; Pages (<span id="p2iCount">0</span>)</h4>
       <div class="control-grid" style="margin-bottom:14px;">
-        <div class="control-field">
-          <label for="p2iFormat">Image Format</label>
-          <select id="p2iFormat">
+        ${renderControlField({
+          id: "p2iFormat",
+          label: "Image Format",
+          controlHtml: `<select id="p2iFormat">
             <option value="image/png" selected>PNG (Lossless, Transparent)</option>
             <option value="image/jpeg">JPEG (Compact)</option>
             <option value="image/webp">WEBP (Modern Web)</option>
-          </select>
-        </div>
-        <div class="control-field">
-          <label for="p2iScale">Clarity / Scale</label>
-          <select id="p2iScale">
+          </select>`
+        })}
+        ${renderControlField({
+          id: "p2iScale",
+          label: "Clarity / Scale",
+          controlHtml: `<select id="p2iScale">
             <option value="1.5" selected>Standard (1.5x - 150 DPI)</option>
             <option value="2.0">Crisp HD (2.0x - 200 DPI)</option>
             <option value="1.0">Compact (1.0x - 96 DPI)</option>
-          </select>
-        </div>
+          </select>`
+        })}
       </div>
       <div class="thumb-grid" id="p2iThumbGrid"></div>
     `;
@@ -755,22 +761,27 @@
     convSec.innerHTML = `
       <h4>Target Format &amp; Settings</h4>
       <div class="control-grid">
-        <div class="control-field">
-          <label for="convTarget">Convert To</label>
-          <select id="convTarget">
+        ${renderControlField({
+          id: "convTarget",
+          label: "Convert To",
+          controlHtml: `<select id="convTarget">
             <option value="image/png" selected>PNG (Portable Network Graphics)</option>
             <option value="image/jpeg">JPEG / JPG</option>
             <option value="image/webp">WEBP (Modern Compressed)</option>
-          </select>
-        </div>
-        <div class="control-field">
-          <label for="convQuality">Quality (JPEG / WEBP): <span class="label-val" id="convQualityVal">90%</span></label>
-          <input type="range" id="convQuality" min="20" max="100" value="90">
-        </div>
-        <div class="control-field">
-          <label for="convBgColor">Background Fill (for JPEG)</label>
-          <input type="color" id="convBgColor" value="#ffffff" style="height:44px;padding:4px;width:100%;border-radius:12px;border:1px solid var(--line-strong);background:var(--surface-warm);">
-        </div>
+          </select>`
+        })}
+        ${renderControlField({
+          id: "convQuality",
+          label: "Quality (JPEG / WEBP)",
+          valueId: "convQualityVal",
+          valueText: "90%",
+          controlHtml: `<input type="range" id="convQuality" min="20" max="100" value="90">`
+        })}
+        ${renderControlField({
+          id: "convBgColor",
+          label: "Background Fill (for JPEG)",
+          controlHtml: `<input type="color" id="convBgColor" value="#ffffff" style="height:44px;padding:4px;width:100%;border-radius:12px;border:1px solid var(--line-strong);background:var(--surface-warm);">`
+        })}
       </div>
       <div style="margin-top:14px;">
         <h4>Selected Images (<span id="convCount">0</span>)</h4>
@@ -955,14 +966,15 @@
         </div>
         <div class="inspector-section">
           <h4>Output Format &amp; Background</h4>
-          <div class="control-field">
-            <label for="svgFormatSelect">File Format</label>
-            <select id="svgFormatSelect">
+          ${renderControlField({
+            id: "svgFormatSelect",
+            label: "File Format",
+            controlHtml: `<select id="svgFormatSelect">
               <option value="image/png" selected>PNG (Lossless &amp; Transparency)</option>
               <option value="image/jpeg">JPEG (Compressed)</option>
               <option value="image/webp">WebP (Modern Web)</option>
-            </select>
-          </div>
+            </select>`
+          })}
           <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
             <label for="svgTransCheck" style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;cursor:pointer;">
               <input type="checkbox" id="svgTransCheck" checked> Transparent Background

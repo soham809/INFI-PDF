@@ -245,6 +245,77 @@
   }
 
   // =========================================================================
+  // ACCESSIBLE FORM FIELD BUILDER (WCAG 2.2 H44 / ARIA16)
+  // =========================================================================
+  function escAttr(s) {
+    return esc(s).replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  /**
+   * Renders a `.control-field` wrapper with an explicit `<label for="...">`
+   * bound to the control's `id` (WCAG 2.2 Technique H44).
+   * Dynamic value readouts (`valueId` / `valueText`) are rendered as siblings
+   * inside `.control-field-header` with `aria-hidden="true"` so the primary
+   * accessible name remains clean without duplicating slider announcements.
+   */
+  function renderControlField({
+    id,
+    label,
+    controlHtml,
+    valueId = "",
+    valueText = "",
+    required = false,
+    fieldId = "",
+    fieldStyle = "",
+    helpHtml = ""
+  }) {
+    if (!id || typeof id !== "string" || !id.trim()) {
+      throw new Error("renderControlField requires a non-empty control id");
+    }
+    const safeId = escAttr(id.trim());
+    const requiredMark = required
+      ? ` <span style="color:#D32F2F;" aria-hidden="true">*</span>`
+      : "";
+    const labelHtml = valueId
+      ? `<div class="control-field-header"><label for="${safeId}">${esc(label)}${requiredMark}</label><span class="label-val" id="${escAttr(valueId)}" aria-hidden="true">${esc(valueText)}</span></div>`
+      : `<label for="${safeId}">${esc(label)}${requiredMark}</label>`;
+    const fieldIdAttr = fieldId ? ` id="${escAttr(fieldId)}"` : "";
+    const fieldStyleAttr = fieldStyle ? ` style="${escAttr(fieldStyle)}"` : "";
+    const helpBlock = helpHtml ? `\n      ${helpHtml}` : "";
+    return `<div class="control-field"${fieldIdAttr}${fieldStyleAttr}>
+      ${labelHtml}
+      ${controlHtml}${helpBlock}
+    </div>`;
+  }
+
+  /**
+   * Renders a non-input control group with a semantic group heading linked via
+   * `role="group"` and `aria-labelledby` (WCAG 2.2 Technique ARIA16).
+   */
+  function renderControlGroup({
+    groupId,
+    headingId,
+    label,
+    contentHtml = "",
+    groupClass = "",
+    wrapperStyle = "",
+    headingStyle = ""
+  }) {
+    if (!groupId || !headingId) {
+      throw new Error("renderControlGroup requires groupId and headingId");
+    }
+    const safeGroupId = escAttr(groupId);
+    const safeHeadingId = escAttr(headingId);
+    const wrapperStyleAttr = wrapperStyle ? ` style="${escAttr(wrapperStyle)}"` : "";
+    const headingStyleAttr = headingStyle ? ` style="${escAttr(headingStyle)}"` : "";
+    const groupClassAttr = groupClass ? ` class="${escAttr(groupClass)}"` : "";
+    return `<div${wrapperStyleAttr}>
+      <div id="${safeHeadingId}"${headingStyleAttr}>${esc(label)}</div>
+      <div${groupClassAttr} id="${safeGroupId}" role="group" aria-labelledby="${safeHeadingId}">${contentHtml}</div>
+    </div>`;
+  }
+
+  // =========================================================================
   // INDEXEDDB RECENT EXPORTS ENGINE (InfiPDF_Exports)
   // =========================================================================
   const DB_NAME = "InfiPDF_Exports";
@@ -2330,10 +2401,13 @@
       sec.innerHTML = `
         <h4>${esc(tool.title)}</h4>
         <div class="control-grid" id="genControlGrid">
-          <div class="control-field">
-            <label for="genIntensity">Effect Intensity: <span class="label-val" id="genIntensityVal">100%</span></label>
-            <input type="range" id="genIntensity" min="0" max="200" value="100">
-          </div>
+          ${renderControlField({
+            id: "genIntensity",
+            label: "Effect Intensity",
+            valueId: "genIntensityVal",
+            valueText: "100%",
+            controlHtml: `<input type="range" id="genIntensity" min="0" max="200" value="100">`
+          })}
         </div>
         <div class="crop-preview-wrap" style="margin-top:14px;">
           <canvas id="genCanvas"></canvas>
@@ -2506,6 +2580,8 @@
     esc,
     rich,
     formatBytes,
+    renderControlField,
+    renderControlGroup,
     debounce,
     throttle,
     canvasToBytes,

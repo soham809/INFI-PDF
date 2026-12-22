@@ -11,6 +11,8 @@
 
   const {
     registerTool,
+    renderControlField,
+    renderControlGroup,
     ensureLibs,
     registerCleanup,
     esc,
@@ -125,25 +127,35 @@
       <div class="studio-inspector">
         <div class="inspector-section">
           <h4>Page &amp; Placement</h4>
-          <div class="control-field">
-            <label for="sigPageSelect">Select Page</label>
-            <select id="sigPageSelect"></select>
-          </div>
-          <div style="margin-top:10px;">
-            <span id="sigPosLabel" style="font-size:12px;font-weight:800;color:var(--ink);display:block;margin-bottom:6px;">Placement Preset:</span>
-            <div class="sig-pos-grid" id="sigPosGrid" role="group" aria-labelledby="sigPosLabel">
+          ${renderControlField({
+            id: "sigPageSelect",
+            label: "Select Page",
+            controlHtml: `<select id="sigPageSelect"></select>`
+          })}
+          ${renderControlGroup({
+            groupId: "sigPosGrid",
+            headingId: "sigPosLabel",
+            label: "Placement Preset",
+            groupClass: "sig-pos-grid",
+            wrapperStyle: "margin-top:10px;",
+            headingStyle: "font-size:12px;font-weight:800;color:var(--ink);display:block;margin-bottom:6px;",
+            contentHtml: `
               <button type="button" class="pos-btn active" data-pos="bottom-right">↘ Bottom-Right</button>
               <button type="button" class="pos-btn" data-pos="bottom-left">↙ Bottom-Left</button>
               <button type="button" class="pos-btn" data-pos="bottom-center">↓ Bottom-Center</button>
               <button type="button" class="pos-btn" data-pos="top-right">↗ Top-Right</button>
               <button type="button" class="pos-btn" data-pos="top-left">↖ Top-Left</button>
               <button type="button" class="pos-btn" data-pos="center">✛ Center</button>
-            </div>
-          </div>
-          <div class="control-field" style="margin-top:12px;">
-            <label for="sigSizeSlider">Signature Width: <span class="label-val" id="valSigSize">140px</span></label>
-            <input type="range" id="sigSizeSlider" min="90" max="240" value="140">
-          </div>
+            `
+          })}
+          ${renderControlField({
+            id: "sigSizeSlider",
+            label: "Signature Width",
+            valueId: "valSigSize",
+            valueText: "140px",
+            fieldStyle: "margin-top:12px;",
+            controlHtml: `<input type="range" id="sigSizeSlider" min="90" max="240" value="140">`
+          })}
         </div>
         <div class="inspector-sticky-action">
           <button class="btn btn-primary" id="sigBurn" type="button" disabled>Burn Signature &amp; Download PDF ⚡</button>
@@ -540,50 +552,67 @@
       </div>
 
       <div id="wmTextControls" class="control-grid">
-        <div class="control-field">
-          <label for="wmText">Watermark Text</label>
-          <input type="text" id="wmText" value="CONFIDENTIAL">
-        </div>
-        <div class="control-field">
-          <label for="wmSize">Font Size: <span class="label-val" id="wmSizeVal">48px</span></label>
-          <input type="range" id="wmSize" min="16" max="120" value="48">
-        </div>
-        <div class="control-field">
-          <label for="wmRot">Rotation: <span class="label-val" id="wmRotVal">-30°</span></label>
-          <input type="range" id="wmRot" min="-90" max="90" value="-30">
-        </div>
-        <div class="control-field">
-          <label for="wmColor">Color</label>
-          <input type="color" id="wmColor" value="#E8590C" style="height:44px;padding:4px;width:100%;border-radius:12px;border:1px solid var(--line-strong);background:var(--surface-warm);">
-        </div>
+        ${renderControlField({
+          id: "wmText",
+          label: "Watermark Text",
+          controlHtml: `<input type="text" id="wmText" value="CONFIDENTIAL">`
+        })}
+        ${renderControlField({
+          id: "wmSize",
+          label: "Font Size",
+          valueId: "wmSizeVal",
+          valueText: "48px",
+          controlHtml: `<input type="range" id="wmSize" min="16" max="120" value="48">`
+        })}
+        ${renderControlField({
+          id: "wmRot",
+          label: "Rotation",
+          valueId: "wmRotVal",
+          valueText: "-30°",
+          controlHtml: `<input type="range" id="wmRot" min="-90" max="90" value="-30">`
+        })}
+        ${renderControlField({
+          id: "wmColor",
+          label: "Color",
+          controlHtml: `<input type="color" id="wmColor" value="#E8590C" style="height:44px;padding:4px;width:100%;border-radius:12px;border:1px solid var(--line-strong);background:var(--surface-warm);">`
+        })}
       </div>
 
       <div id="wmLogoControls" style="display:none;" class="control-grid">
-        <div class="control-field" style="grid-column:span 2;">
-          <label for="wmLogoInput">Upload Watermark Logo (PNG with Transparency or JPEG)</label>
-          <input type="file" id="wmLogoInput" accept="image/*" style="font-size:12px;padding:6px;border:1px solid var(--line);border-radius:10px;width:100%;">
-        </div>
-        <div class="control-field">
-          <label for="wmLogoScale">Logo Scale: <span class="label-val" id="wmLogoScaleVal">35%</span></label>
-          <input type="range" id="wmLogoScale" min="10" max="100" value="35">
-        </div>
+        ${renderControlField({
+          id: "wmLogoInput",
+          label: "Upload Watermark Logo (PNG with Transparency or JPEG)",
+          fieldStyle: "grid-column:span 2;",
+          controlHtml: `<input type="file" id="wmLogoInput" accept="image/*" style="font-size:12px;padding:6px;border:1px solid var(--line);border-radius:10px;width:100%;">`
+        })}
+        ${renderControlField({
+          id: "wmLogoScale",
+          label: "Logo Scale",
+          valueId: "wmLogoScaleVal",
+          valueText: "35%",
+          controlHtml: `<input type="range" id="wmLogoScale" min="10" max="100" value="35">`
+        })}
       </div>
 
       <div class="control-grid" style="margin-top:12px;">
-        <div class="control-field">
-          <label for="wmOpacity">Opacity: <span class="label-val" id="wmOpacityVal">35%</span></label>
-          <input type="range" id="wmOpacity" min="5" max="100" value="35">
-        </div>
-        <div class="control-field">
-          <label for="wmPos">Position</label>
-          <select id="wmPos">
+        ${renderControlField({
+          id: "wmOpacity",
+          label: "Opacity",
+          valueId: "wmOpacityVal",
+          valueText: "35%",
+          controlHtml: `<input type="range" id="wmOpacity" min="5" max="100" value="35">`
+        })}
+        ${renderControlField({
+          id: "wmPos",
+          label: "Position",
+          controlHtml: `<select id="wmPos">
             <option value="center" selected>Center of Document</option>
             <option value="bottom-right">Bottom Right Seal</option>
             <option value="top-right">Top Right Header</option>
             <option value="bottom-left">Bottom Left</option>
             <option value="tile">Repeat Diagonal Tile Grid</option>
-          </select>
-        </div>
+          </select>`
+        })}
       </div>
 
       <div id="wmPreviewArea" style="margin-top:16px;" class="crop-preview-wrap">
@@ -1156,18 +1185,23 @@
         <div id="encOptions" style="display:none;margin-top:14px;">
           <p id="encFileInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:12px;"></p>
           <div class="control-grid">
-            <div class="control-field">
-              <label for="encUserPass">User / Open Password <span aria-hidden="true" style="color:var(--status-danger, #B91C1C);">*</span></label>
-              <input type="password" id="encUserPass" required aria-required="true" placeholder="Password required to open document...">
-            </div>
-            <div class="control-field">
-              <label for="encConfirmPass">Confirm Password <span aria-hidden="true" style="color:var(--status-danger, #B91C1C);">*</span></label>
-              <input type="password" id="encConfirmPass" required aria-required="true" placeholder="Re-enter password...">
-            </div>
-            <div class="control-field">
-              <label for="encOwnerPass">Owner / Master Password (Optional)</label>
-              <input type="password" id="encOwnerPass" placeholder="Permissions password...">
-            </div>
+            ${renderControlField({
+              id: "encUserPass",
+              label: "User / Open Password",
+              required: true,
+              controlHtml: `<input type="password" id="encUserPass" required aria-required="true" placeholder="Password required to open document...">`
+            })}
+            ${renderControlField({
+              id: "encConfirmPass",
+              label: "Confirm Password",
+              required: true,
+              controlHtml: `<input type="password" id="encConfirmPass" required aria-required="true" placeholder="Re-enter password...">`
+            })}
+            ${renderControlField({
+              id: "encOwnerPass",
+              label: "Owner / Master Password (Optional)",
+              controlHtml: `<input type="password" id="encOwnerPass" placeholder="Permissions password...">`
+            })}
           </div>
 
           <div style="margin-top:14px;background:var(--surface-warm);padding:16px;border-radius:14px;border:1px solid var(--line);">
@@ -1398,13 +1432,16 @@
             </div>
 
             <div class="control-grid" style="grid-template-columns:1fr auto;align-items:end;gap:10px;">
-              <div class="control-field" style="margin:0;">
-                <label for="unlockPassInput">Enter Document Password <span aria-hidden="true" style="color:var(--status-danger, #B91C1C);">*</span></label>
-                <div style="position:relative;">
+              ${renderControlField({
+                id: "unlockPassInput",
+                label: "Enter Document Password",
+                required: true,
+                fieldStyle: "margin:0;",
+                controlHtml: `<div style="position:relative;">
                   <input type="password" id="unlockPassInput" placeholder="Enter password to unlock..." style="width:100%;padding-right:42px;">
                   <button type="button" id="togglePassVisibility" aria-label="Toggle password visibility" aria-pressed="false" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;color:var(--muted);" title="Toggle password visibility">👁️</button>
-                </div>
-              </div>
+                </div>`
+              })}
               <button class="btn btn-secondary" id="verifyPassBtn" type="button" style="height:46px;padding:0 20px;font-size:13px;font-weight:800;">
                 Verify Password 🔓
               </button>
@@ -1660,30 +1697,36 @@
           <div class="wb-section">
             <h4>Document Metadata Properties</h4>
             <div class="meta-form-grid" style="margin-top:12px;">
-              <div class="control-field">
-                <label for="metaTitle">Document Title</label>
-                <input type="text" id="metaTitle" placeholder="e.g. Annual Financial Report">
-              </div>
-              <div class="control-field">
-                <label for="metaAuthor">Author / Creator Name</label>
-                <input type="text" id="metaAuthor" placeholder="e.g. John Doe">
-              </div>
-              <div class="control-field">
-                <label for="metaSubject">Subject / Topic</label>
-                <input type="text" id="metaSubject" placeholder="e.g. Q4 Performance">
-              </div>
-              <div class="control-field">
-                <label for="metaKeywords">Keywords (comma separated)</label>
-                <input type="text" id="metaKeywords" placeholder="finance, report, 2026">
-              </div>
-              <div class="control-field">
-                <label for="metaCreator">Creator Application</label>
-                <input type="text" id="metaCreator" placeholder="e.g. Microsoft Word">
-              </div>
-              <div class="control-field">
-                <label for="metaProducer">Producer Software</label>
-                <input type="text" id="metaProducer" placeholder="e.g. InfiPDF Engine">
-              </div>
+              ${renderControlField({
+                id: "metaTitle",
+                label: "Document Title",
+                controlHtml: `<input type="text" id="metaTitle" placeholder="e.g. Annual Financial Report">`
+              })}
+              ${renderControlField({
+                id: "metaAuthor",
+                label: "Author / Creator Name",
+                controlHtml: `<input type="text" id="metaAuthor" placeholder="e.g. John Doe">`
+              })}
+              ${renderControlField({
+                id: "metaSubject",
+                label: "Subject / Topic",
+                controlHtml: `<input type="text" id="metaSubject" placeholder="e.g. Q4 Performance">`
+              })}
+              ${renderControlField({
+                id: "metaKeywords",
+                label: "Keywords (comma separated)",
+                controlHtml: `<input type="text" id="metaKeywords" placeholder="finance, report, 2026">`
+              })}
+              ${renderControlField({
+                id: "metaCreator",
+                label: "Creator Application",
+                controlHtml: `<input type="text" id="metaCreator" placeholder="e.g. Microsoft Word">`
+              })}
+              ${renderControlField({
+                id: "metaProducer",
+                label: "Producer Software",
+                controlHtml: `<input type="text" id="metaProducer" placeholder="e.g. InfiPDF Engine">`
+              })}
             </div>
           </div>
         </div>

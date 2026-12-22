@@ -11,6 +11,8 @@
 
   const {
     registerTool,
+    renderControlField,
+    renderControlGroup,
     registerCleanup,
     esc,
     formatBytes,
@@ -95,21 +97,28 @@
     settingsSec.innerHTML = `
       <h4>Compression Settings</h4>
       <div class="control-grid">
-        <div class="control-field">
-          <label for="compQuality">Quality: <span class="label-val" id="compQualityVal">80%</span></label>
-          <input type="range" id="compQuality" min="10" max="95" value="80">
-        </div>
-        <div class="control-field">
-          <label for="compScale">Scale Resolution: <span class="label-val" id="compScaleVal">100%</span></label>
-          <input type="range" id="compScale" min="20" max="100" value="100" step="5">
-        </div>
-        <div class="control-field">
-          <label for="compFormat">Output Format</label>
-          <select id="compFormat">
+        ${renderControlField({
+          id: "compQuality",
+          label: "Quality",
+          valueId: "compQualityVal",
+          valueText: "80%",
+          controlHtml: `<input type="range" id="compQuality" min="10" max="95" value="80">`
+        })}
+        ${renderControlField({
+          id: "compScale",
+          label: "Scale Resolution",
+          valueId: "compScaleVal",
+          valueText: "100%",
+          controlHtml: `<input type="range" id="compScale" min="20" max="100" value="100" step="5">`
+        })}
+        ${renderControlField({
+          id: "compFormat",
+          label: "Output Format",
+          controlHtml: `<select id="compFormat">
             <option value="image/jpeg" selected>JPEG (Standard)</option>
             <option value="image/webp">WebP (Modern, Higher Compression)</option>
-          </select>
-        </div>
+          </select>`
+        })}
       </div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;">
@@ -292,22 +301,25 @@
       </div>
 
       <div class="control-grid">
-        <div class="control-field">
-          <label for="cropWidth">Target Width (px)</label>
-          <input type="number" id="cropWidth" min="10" max="8000">
-        </div>
-        <div class="control-field">
-          <label for="cropHeight">Target Height (px)</label>
-          <input type="number" id="cropHeight" min="10" max="8000">
-        </div>
-        <div class="control-field">
-          <label for="cropFormat">Format</label>
-          <select id="cropFormat">
+        ${renderControlField({
+          id: "cropWidth",
+          label: "Target Width (px)",
+          controlHtml: `<input type="number" id="cropWidth" min="10" max="8000">`
+        })}
+        ${renderControlField({
+          id: "cropHeight",
+          label: "Target Height (px)",
+          controlHtml: `<input type="number" id="cropHeight" min="10" max="8000">`
+        })}
+        ${renderControlField({
+          id: "cropFormat",
+          label: "Format",
+          controlHtml: `<select id="cropFormat">
             <option value="image/png" selected>PNG</option>
             <option value="image/jpeg">JPEG</option>
             <option value="image/webp">WEBP</option>
-          </select>
-        </div>
+          </select>`
+        })}
       </div>
 
       <div style="display:flex;gap:8px;margin:14px 0;flex-wrap:wrap;">
@@ -497,35 +509,43 @@
         <div id="memeOptions" style="display:none;margin-top:14px;">
           <p id="memeFileInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:12px;"></p>
           <div class="control-grid">
-            <div class="control-field">
-              <label for="memeTop">Top Text (Meme Header)</label>
-              <input type="text" id="memeTop" placeholder="TOP TEXT HERE">
-            </div>
-            <div class="control-field">
-              <label for="memeBottom">Bottom Text (Meme Footer)</label>
-              <input type="text" id="memeBottom" placeholder="BOTTOM TEXT HERE">
-            </div>
-            <div class="control-field">
-              <label for="memeFont">Font Family</label>
-              <select id="memeFont">
+            ${renderControlField({
+              id: "memeTop",
+              label: "Top Text (Meme Header)",
+              controlHtml: `<input type="text" id="memeTop" placeholder="TOP TEXT HERE">`
+            })}
+            ${renderControlField({
+              id: "memeBottom",
+              label: "Bottom Text (Meme Footer)",
+              controlHtml: `<input type="text" id="memeBottom" placeholder="BOTTOM TEXT HERE">`
+            })}
+            ${renderControlField({
+              id: "memeFont",
+              label: "Font Family",
+              controlHtml: `<select id="memeFont">
                 <option value="Impact" selected>Impact (Classic Meme)</option>
                 <option value="sans-serif">Bold Sans-Serif</option>
                 <option value="Georgia, serif">Classic Serif</option>
                 <option value="Comic Sans MS, cursive">Casual</option>
-              </select>
-            </div>
-            <div class="control-field">
-              <label for="memeSize">Font Size: <span id="valMemeSize" class="label-val">48px</span></label>
-              <input type="range" id="memeSize" min="20" max="96" value="48">
-            </div>
-            <div class="control-field">
-              <label for="memeColor">Text Color</label>
-              <input type="color" id="memeColor" value="#FFFFFF" style="height:44px;padding:4px;width:100%;border-radius:12px;border:1px solid var(--line-strong);background:var(--surface-warm);">
-            </div>
-            <div class="control-field">
-              <label for="memeStrokeColor">Outline Color</label>
-              <input type="color" id="memeStrokeColor" value="#000000" style="height:44px;padding:4px;width:100%;border-radius:12px;border:1px solid var(--line-strong);background:var(--surface-warm);">
-            </div>
+              </select>`
+            })}
+            ${renderControlField({
+              id: "memeSize",
+              label: "Font Size",
+              valueId: "valMemeSize",
+              valueText: "48px",
+              controlHtml: `<input type="range" id="memeSize" min="20" max="96" value="48">`
+            })}
+            ${renderControlField({
+              id: "memeColor",
+              label: "Text Color",
+              controlHtml: `<input type="color" id="memeColor" value="#FFFFFF" style="height:44px;padding:4px;width:100%;border-radius:12px;border:1px solid var(--line-strong);background:var(--surface-warm);">`
+            })}
+            ${renderControlField({
+              id: "memeStrokeColor",
+              label: "Outline Color",
+              controlHtml: `<input type="color" id="memeStrokeColor" value="#000000" style="height:44px;padding:4px;width:100%;border-radius:12px;border:1px solid var(--line-strong);background:var(--surface-warm);">`
+            })}
           </div>
           <div class="crop-preview-wrap" style="margin-top:16px;">
             <canvas id="memeCanvas"></canvas>
@@ -648,10 +668,14 @@
             <span style="font-size:12px;color:var(--muted);">Select layout below or reorder photos</span>
           </div>
 
-          <div style="margin-bottom:12px;">
-            <span style="display:block;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;">Photo Slots (Reorder / Remove):</span>
-            <div class="collage-strip" id="colThumbStrip"></div>
-          </div>
+          ${renderControlGroup({
+            groupId: "colThumbStrip",
+            headingId: "colThumbStripLabel",
+            label: "Photo Slots (Reorder / Remove)",
+            groupClass: "collage-strip",
+            wrapperStyle: "margin-bottom:12px;",
+            headingStyle: "display:block;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;"
+          })}
 
           <div class="nup-grid-selector" id="colLayoutSelector" role="group" aria-label="Collage layouts">
             <button type="button" class="nup-pill active" data-lay="2-side" aria-pressed="true">2 Photos<br><span style="font-size:11px;font-weight:500;">Side-by-side</span></button>
@@ -663,18 +687,25 @@
           </div>
 
           <div class="control-grid" style="margin-top:14px;">
-            <div class="control-field">
-              <label for="colGap">Spacing Gap: <span id="valColGap" class="label-val">12px</span></label>
-              <input type="range" id="colGap" min="0" max="32" value="12">
-            </div>
-            <div class="control-field">
-              <label for="colRad">Corner Rounding: <span id="valColRad" class="label-val">12px</span></label>
-              <input type="range" id="colRad" min="0" max="32" value="12">
-            </div>
-            <div class="control-field">
-              <label for="colBg">Background Color</label>
-              <input type="color" id="colBg" value="#FAF7F2" style="height:38px;padding:2px;width:100%;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface-warm);">
-            </div>
+            ${renderControlField({
+              id: "colGap",
+              label: "Spacing Gap",
+              valueId: "valColGap",
+              valueText: "12px",
+              controlHtml: `<input type="range" id="colGap" min="0" max="32" value="12">`
+            })}
+            ${renderControlField({
+              id: "colRad",
+              label: "Corner Rounding",
+              valueId: "valColRad",
+              valueText: "12px",
+              controlHtml: `<input type="range" id="colRad" min="0" max="32" value="12">`
+            })}
+            ${renderControlField({
+              id: "colBg",
+              label: "Background Color",
+              controlHtml: `<input type="color" id="colBg" value="#FAF7F2" style="height:38px;padding:2px;width:100%;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface-warm);">`
+            })}
           </div>
 
           <div class="crop-preview-wrap" style="margin-top:16px;">
@@ -1063,10 +1094,14 @@
             <button type="button" class="nup-pill active" data-dpi="300" aria-pressed="true">300 DPI<br><span style="font-size:11px;font-weight:500;">Print Quality</span></button>
             <button type="button" class="nup-pill" data-dpi="600" aria-pressed="false">600 DPI<br><span style="font-size:11px;font-weight:500;">Ultra High-Res</span></button>
           </div>
-          <div class="control-field" style="margin-top:12px;">
-            <label for="dpiSlider">Custom DPI: <span class="label-val" id="valCustomDpi">300 DPI</span></label>
-            <input type="range" id="dpiSlider" min="72" max="1200" step="1" value="300">
-          </div>
+          ${renderControlField({
+            id: "dpiSlider",
+            label: "Custom DPI",
+            valueId: "valCustomDpi",
+            valueText: "300 DPI",
+            fieldStyle: "margin-top:12px;",
+            controlHtml: `<input type="range" id="dpiSlider" min="72" max="1200" step="1" value="300">`
+          })}
         </div>
         <div class="inspector-sticky-action">
           <button class="btn btn-primary" id="dpiExportBtn" type="button" disabled>Download High-DPI Image ⚡</button>

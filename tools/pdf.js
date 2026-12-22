@@ -12,6 +12,7 @@
 
   const {
     registerTool,
+    renderControlField,
     ensureLibs,
     registerCleanup,
     esc,
@@ -623,17 +624,20 @@
       <h4>PDF Split Options (<span id="splitPageCount">0</span> Total Pages)</h4>
       <p id="splitFileNotice" style="font-size:12.5px;color:var(--orange);font-weight:700;margin-bottom:10px;"></p>
       <div class="control-grid">
-        <div class="control-field">
-          <label for="splitMode">Extraction Mode</label>
-          <select id="splitMode">
+        ${renderControlField({
+          id: "splitMode",
+          label: "Extraction Mode",
+          controlHtml: `<select id="splitMode">
             <option value="range" selected>Extract Specific Page Range</option>
             <option value="all">Split Every Page into Individual PDFs (ZIP)</option>
-          </select>
-        </div>
-        <div class="control-field" id="rangeFieldWrap">
-          <label for="splitRangeInput">Page Range</label>
-          <input type="text" id="splitRangeInput" placeholder="e.g. 1-3, 5, 8">
-        </div>
+          </select>`
+        })}
+        ${renderControlField({
+          id: "splitRangeInput",
+          label: "Page Range",
+          fieldId: "rangeFieldWrap",
+          controlHtml: `<input type="text" id="splitRangeInput" placeholder="e.g. 1-3, 5, 8">`
+        })}
       </div>
       <p style="font-size:12px;color:var(--muted);margin-top:8px;">
         Use commas for separate pages and hyphens for intervals (e.g., "1-2, 4").
@@ -1017,14 +1021,15 @@
     settingsSec.innerHTML = `
       <h4>PDF Compression Settings</h4>
       <div class="control-grid">
-        <div class="control-field">
-          <label for="pdfCompLevel">Compression Level</label>
-          <select id="pdfCompLevel">
+        ${renderControlField({
+          id: "pdfCompLevel",
+          label: "Compression Level",
+          controlHtml: `<select id="pdfCompLevel">
             <option value="balanced" selected>Recommended (Good Quality, ~50% savings)</option>
             <option value="high">High Compression (Lower DPI, ~70% savings)</option>
             <option value="maximum">Maximum Compression (Extreme compact, ~85% savings)</option>
-          </select>
-        </div>
+          </select>`
+        })}
       </div>
       <div class="comparison-box" style="margin-top:16px;">
         <div class="compare-card">
@@ -1177,27 +1182,30 @@
       <h4>Page Numbering Settings</h4>
       <p id="pnFileInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:12px;"></p>
       <div class="control-grid">
-        <div class="control-field">
-          <label for="pnPos">Position</label>
-          <select id="pnPos">
+        ${renderControlField({
+          id: "pnPos",
+          label: "Position",
+          controlHtml: `<select id="pnPos">
             <option value="bottom-center" selected>Bottom Center</option>
             <option value="bottom-right">Bottom Right</option>
             <option value="top-right">Top Right</option>
             <option value="bottom-left">Bottom Left</option>
-          </select>
-        </div>
-        <div class="control-field">
-          <label for="pnFmt">Format Pattern</label>
-          <select id="pnFmt">
+          </select>`
+        })}
+        ${renderControlField({
+          id: "pnFmt",
+          label: "Format Pattern",
+          controlHtml: `<select id="pnFmt">
             <option value="page-of" selected>Page {n} of {total}</option>
             <option value="dash">- {n} -</option>
             <option value="number-only">{n}</option>
-          </select>
-        </div>
-        <div class="control-field">
-          <label for="pnSize">Font Size</label>
-          <input type="number" id="pnSize" value="11" min="8" max="24">
-        </div>
+          </select>`
+        })}
+        ${renderControlField({
+          id: "pnSize",
+          label: "Font Size",
+          controlHtml: `<input type="number" id="pnSize" value="11" min="8" max="24">`
+        })}
       </div>
     `;
 
@@ -1348,14 +1356,16 @@
             </label>
             <span style="font-size:11.5px;color:var(--muted);">Enhances contrast and whitens grayish paper backgrounds to save printer ink.</span>
           </div>
-          <div class="control-field" style="margin-top:10px;">
-            <label for="grayDpiSelect">Rendering Clarity</label>
-            <select id="grayDpiSelect">
+          ${renderControlField({
+            id: "grayDpiSelect",
+            label: "Rendering Clarity",
+            fieldStyle: "margin-top:10px;",
+            controlHtml: `<select id="grayDpiSelect">
               <option value="1.0">Standard (100 DPI) - Faster</option>
               <option value="1.5" selected>High Clarity (150 DPI) - Recommended</option>
               <option value="2.0">Ultra Crisp (200 DPI) - Print</option>
-            </select>
-          </div>
+            </select>`
+          })}
           <div id="grayDocInfo" style="font-size:12px;color:var(--muted);margin-top:8px;"></div>
         </div>
         <div class="inspector-sticky-action" style="display:flex;flex-direction:column;gap:8px;">
@@ -1567,21 +1577,23 @@
         <div id="invertOptions" style="display:none;margin-top:14px;">
           <p id="invertFileInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:12px;"></p>
           <div class="control-grid">
-            <div class="control-field">
-              <label for="invertModeSelect">Invert Mode</label>
-              <select id="invertModeSelect">
+            ${renderControlField({
+              id: "invertModeSelect",
+              label: "Invert Mode",
+              controlHtml: `<select id="invertModeSelect">
                 <option value="dark" selected>Classic Dark Mode (Black BG, White Text)</option>
                 <option value="oled">OLED High-Contrast (#121212 Slate)</option>
                 <option value="solar">Solarized Dark (Midnight Slate &amp; Amber)</option>
-              </select>
-            </div>
-            <div class="control-field">
-              <label for="invertQuality">Resolution Quality</label>
-              <select id="invertQuality">
+              </select>`
+            })}
+            ${renderControlField({
+              id: "invertQuality",
+              label: "Resolution Quality",
+              controlHtml: `<select id="invertQuality">
                 <option value="2.0" selected>Crisp High-Res (2x)</option>
                 <option value="1.5">Standard (1.5x, Smaller file)</option>
-              </select>
-            </div>
+              </select>`
+            })}
           </div>
           <div class="crop-preview-wrap" style="margin-top:14px;">
             <canvas id="invertPreviewCanvas"></canvas>
@@ -2008,39 +2020,44 @@
         <div id="hfOptions" style="display:none;margin-top:14px;">
           <p id="hfFileInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:12px;"></p>
           <div class="control-grid">
-            <div class="control-field">
-              <label for="hfHeader">Header Text (Top)</label>
-              <input type="text" id="hfHeader" value="CONFIDENTIAL" placeholder="e.g. Acme Corp Document">
-            </div>
-            <div class="control-field">
-              <label for="hfFooter">Footer Text (Bottom) — supports {page} and {total}</label>
-              <input type="text" id="hfFooter" value="Page {page} of {total}" placeholder="e.g. Page {page} of {total}">
-            </div>
-            <div class="control-field">
-              <label for="hfAlign">Alignment</label>
-              <select id="hfAlign">
+            ${renderControlField({
+              id: "hfHeader",
+              label: "Header Text (Top)",
+              controlHtml: `<input type="text" id="hfHeader" value="CONFIDENTIAL" placeholder="e.g. Acme Corp Document">`
+            })}
+            ${renderControlField({
+              id: "hfFooter",
+              label: "Footer Text (Bottom) — supports {page} and {total}",
+              controlHtml: `<input type="text" id="hfFooter" value="Page {page} of {total}" placeholder="e.g. Page {page} of {total}">`
+            })}
+            ${renderControlField({
+              id: "hfAlign",
+              label: "Alignment",
+              controlHtml: `<select id="hfAlign">
                 <option value="center" selected>Center Aligned</option>
                 <option value="left">Left Aligned</option>
                 <option value="right">Right Aligned</option>
-              </select>
-            </div>
-            <div class="control-field">
-              <label for="hfSize">Font Size</label>
-              <select id="hfSize">
+              </select>`
+            })}
+            ${renderControlField({
+              id: "hfSize",
+              label: "Font Size",
+              controlHtml: `<select id="hfSize">
                 <option value="9">9 pt (Small / Subtle)</option>
                 <option value="10" selected>10 pt (Standard)</option>
                 <option value="12">12 pt (Prominent)</option>
-              </select>
-            </div>
-            <div class="control-field">
-              <label for="hfColor">Color</label>
-              <select id="hfColor">
+              </select>`
+            })}
+            ${renderControlField({
+              id: "hfColor",
+              label: "Color",
+              controlHtml: `<select id="hfColor">
                 <option value="gray" selected>Muted Slate Gray</option>
                 <option value="black">Solid Black</option>
                 <option value="orange">Brand Accent Orange</option>
                 <option value="blue">Corporate Navy</option>
-              </select>
-            </div>
+              </select>`
+            })}
             <div class="control-field" style="display:flex;align-items:center;">
               <label for="hfExcludeCover" style="cursor:pointer;font-size:13px;font-weight:700;">
                 <input type="checkbox" id="hfExcludeCover" checked> Skip Page 1 (Cover Page)
@@ -2194,13 +2211,14 @@
       <div class="studio-inspector">
         <div class="inspector-section">
           <h4>Detection Sensitivity</h4>
-          <div class="control-field">
-            <label for="bprSensitivity">Blank Threshold: <span class="label-val" id="valSensitivity">98.5%</span></label>
-            <input type="range" id="bprSensitivity" min="95.0" max="99.9" step="0.1" value="98.5">
-            <span style="font-size:11.5px;color:var(--muted);margin-top:4px;">
-              Higher threshold requires pages to be almost 100% white to be marked as blank.
-            </span>
-          </div>
+          ${renderControlField({
+            id: "bprSensitivity",
+            label: "Blank Threshold",
+            valueId: "valSensitivity",
+            valueText: "98.5%",
+            controlHtml: `<input type="range" id="bprSensitivity" min="95.0" max="99.9" step="0.1" value="98.5">`,
+            helpHtml: `<span style="font-size:11.5px;color:var(--muted);margin-top:4px;"> Higher threshold requires pages to be almost 100% white to be marked as blank. </span>`
+          })}
           <div id="bprSummaryBox" style="background:var(--surface-warm);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12.5px;margin-top:10px;">
             <strong>Summary:</strong>
             <div id="bprSummaryText" style="margin-top:4px;color:var(--ink2);">Upload a PDF to detect blank pages.</div>
@@ -2441,23 +2459,25 @@
         <div id="padOptions" style="display:none;margin-top:14px;">
           <p id="padFileInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:12px;"></p>
           <div class="control-grid">
-            <div class="control-field">
-              <label for="padPreset">Margin Preset</label>
-              <select id="padPreset">
+            ${renderControlField({
+              id: "padPreset",
+              label: "Margin Preset",
+              controlHtml: `<select id="padPreset">
                 <option value="36" selected>Normal Margin (0.5 in / 36 pt)</option>
                 <option value="54">Wide Margin (0.75 in / 54 pt)</option>
                 <option value="72">Extra Wide Margin (1.0 in / 72 pt)</option>
                 <option value="20">Slim Margin (20 pt)</option>
-              </select>
-            </div>
-            <div class="control-field">
-              <label for="padBg">Background Color for Margin</label>
-              <select id="padBg">
+              </select>`
+            })}
+            ${renderControlField({
+              id: "padBg",
+              label: "Background Color for Margin",
+              controlHtml: `<select id="padBg">
                 <option value="white" selected>Clean White (#FFFFFF)</option>
                 <option value="warm">Warm Porcelain (#FAF7F2)</option>
                 <option value="dark">Dark Ink (#14120E)</option>
-              </select>
-            </div>
+              </select>`
+            })}
           </div>
         </div>
       </div>
