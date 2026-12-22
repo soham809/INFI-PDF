@@ -1086,13 +1086,13 @@
 
     el.innerHTML = `
       <div class="card-top-row">
-        <div class="card-icon-badge ${categoryBadgeClass}">${toolIcon}</div>
+        <div class="card-icon-badge ${categoryBadgeClass}" aria-hidden="true">${toolIcon}</div>
         <span class="card-kw-badge">${esc(tool.keyword)}</span>
-        <button class="card-star-btn ${starred ? "starred" : ""}" type="button" aria-label="Pin tool" title="Pin tool to favorites">
-          ★
+        <button class="card-star-btn ${starred ? "starred" : ""}" type="button" aria-label="Pin ${esc(tool.title)} to favorites" aria-pressed="${starred ? "true" : "false"}" title="${starred ? "Unpin from favorites" : "Pin tool to favorites"}">
+          <span aria-hidden="true">★</span>
         </button>
       </div>
-      <h3 class="card-title">${esc(tool.title)}</h3>
+      <h3 class="card-title"><a class="card-title-link" href="#${esc(tool.slug)}">${esc(tool.title)}</a></h3>
       <p class="card-desc">${rich(tool.description)}</p>
       <div class="card-footer">
         <span class="card-tag">${esc(tool.size || tool.meta)}</span>
@@ -1100,14 +1100,24 @@
       </div>
     `;
 
-    // Star toggle button
-    el.querySelector(".card-star-btn").addEventListener("click", (e) => {
+    // Star toggle button (sibling control above stretched link)
+    const starBtn = el.querySelector(".card-star-btn");
+    starBtn.addEventListener("click", (e) => {
       e.stopPropagation();
+      const hadFocus = document.activeElement === starBtn;
       toggleFavorite(tool.slug);
+      if (hadFocus) {
+        const updatedCard = document.getElementById(tool.slug);
+        const updatedStar = updatedCard && updatedCard.querySelector(".card-star-btn");
+        if (updatedStar) updatedStar.focus();
+      }
     });
 
-    // Entire card is clickable to launch
-    el.addEventListener("click", () => {
+    // Native stretched link launches the tool on click or Enter
+    const cardLink = el.querySelector(".card-title-link");
+    cardLink.addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
       navigateToTool(tool);
     });
 
@@ -1313,10 +1323,23 @@
   // -------------------------------------------------------------
   function setupSidebarDropzone() {
     const sdz = $("sidebarDropzone");
+    const sdzBtn = $("sidebarDropBtn");
     const sdzInput = $("sidebarDropInput");
     if (!sdz || !sdzInput) return;
 
-    sdz.addEventListener("click", () => sdzInput.click());
+    sdzInput.addEventListener("click", (e) => e.stopPropagation());
+
+    if (sdzBtn) {
+      sdzBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        sdzInput.click();
+      });
+    }
+
+    sdz.addEventListener("click", (e) => {
+      if (e.target === sdzInput || (sdzBtn && e.target.closest("#sidebarDropBtn"))) return;
+      sdzInput.click();
+    });
 
     sdzInput.addEventListener("change", () => {
       if (sdzInput.files && sdzInput.files.length > 0) {
@@ -1557,7 +1580,7 @@
     const wrap = document.createElement("div");
     wrap.className = "dropzone";
     wrap.innerHTML = `
-      <div class="dropzone-icon">
+      <div class="dropzone-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
           <polyline points="17 8 12 3 7 8"></polyline>
@@ -1566,12 +1589,24 @@
       </div>
       <h4>Drag &amp; drop files here</h4>
       <p>or click to browse from your device</p>
-      <span class="browse-pill">Browse ${multiple ? "Files" : "File"}</span>
+      <button type="button" class="browse-pill">Browse ${multiple ? "Files" : "File"}</button>
       <input type="file" accept="${accept}" ${multiple ? "multiple" : ""} style="display:none;">
     `;
 
     const input = wrap.querySelector("input");
-    wrap.addEventListener("click", () => input.click());
+    const browseBtn = wrap.querySelector(".browse-pill");
+
+    input.addEventListener("click", (e) => e.stopPropagation());
+
+    browseBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      input.click();
+    });
+
+    wrap.addEventListener("click", (e) => {
+      if (e.target === input || e.target.closest(".browse-pill")) return;
+      input.click();
+    });
 
     input.addEventListener("change", () => {
       if (input.files && input.files.length > 0) {
