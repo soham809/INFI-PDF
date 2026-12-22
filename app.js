@@ -5451,7 +5451,11 @@
         wrap.querySelector("#extZipBtn").textContent = `Download All (${extractedImages.length}) as ZIP ⚡`;
         renderGallery();
       } catch (err) {
-        gallery.innerHTML = `<p style="color:#D32F2F;">Extraction error: ${err.message}</p>`;
+        gallery.textContent = "";
+        const errP = document.createElement("p");
+        errP.style.color = "#D32F2F";
+        errP.textContent = "Extraction error: " + (err && err.message ? err.message : String(err));
+        gallery.appendChild(errP);
       }
     });
 
