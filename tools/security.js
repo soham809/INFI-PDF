@@ -1641,6 +1641,8 @@
   registerTool("pdf-metadata", function (container) {
     let originalArrayBuffer = null;
     let pdfLibDoc = null;
+    let currentFileName = "";
+    let currentFileSize = 0;
     let disposed = false;
 
     ensureLibs(["pdf-lib"]).catch(() => {});
@@ -1649,6 +1651,8 @@
       disposed = true;
       originalArrayBuffer = null;
       pdfLibDoc = null;
+      currentFileName = "";
+      currentFileSize = 0;
     });
 
     const wrap = document.createElement("div");
@@ -1704,6 +1708,17 @@
     `;
     container.appendChild(wrap);
 
+    const renderDocSummary = (fileName, fileSize) => {
+      const hasInfo = Boolean(pdfLibDoc && pdfLibDoc.context && pdfLibDoc.context.trailerInfo && pdfLibDoc.context.trailerInfo.Info);
+      const createdDate = hasInfo ? pdfLibDoc.getCreationDate() : undefined;
+      wrap.querySelector("#metaDocSummary").innerHTML = `
+        <strong>File:</strong> ${esc(fileName)}<br>
+        <strong>Size:</strong> ${esc(formatBytes(fileSize))}<br>
+        <strong>Pages:</strong> ${pdfLibDoc.getPageCount()}<br>
+        <strong>Created:</strong> ${esc(createdDate ? createdDate.toLocaleDateString() : "Not specified")}
+      `;
+    };
+
     const dz = createDropzone(".pdf,application/pdf", false, async (files) => {
       const file = files[0];
       if (!file) return;
@@ -1714,8 +1729,15 @@
         originalArrayBuffer = await file.arrayBuffer();
         if (disposed) return;
 
+        currentFileName = file.name;
+        currentFileSize = file.size;
+
         const { PDFDocument } = window.PDFLib;
-        pdfLibDoc = await PDFDocument.load(originalArrayBuffer, { ignoreEncryption: true });
+        pdfLibDoc = await PDFDocument.load(originalArrayBuffer, {
+          ignoreEncryption: true,
+          updateMetadata: false
+        });
+        if (disposed) return;
 
         wrap.querySelector("#metaDropzone").style.display = "none";
         wrap.querySelector("#metaStageWrap").style.display = "block";
@@ -1723,21 +1745,16 @@
         wrap.querySelector("#metaStripBtn").disabled = false;
         wrap.querySelector("#metaResetBtn").style.display = "inline-flex";
 
-        wrap.querySelector("#metaTitle").value = pdfLibDoc.getTitle() || "";
-        wrap.querySelector("#metaAuthor").value = pdfLibDoc.getAuthor() || "";
-        wrap.querySelector("#metaSubject").value = pdfLibDoc.getSubject() || "";
-        const rawKw = pdfLibDoc.getKeywords();
+        const hasInfo = Boolean(pdfLibDoc.context && pdfLibDoc.context.trailerInfo && pdfLibDoc.context.trailerInfo.Info);
+        const rawKw = hasInfo ? pdfLibDoc.getKeywords() : "";
+        wrap.querySelector("#metaTitle").value = (hasInfo ? pdfLibDoc.getTitle() : "") || "";
+        wrap.querySelector("#metaAuthor").value = (hasInfo ? pdfLibDoc.getAuthor() : "") || "";
+        wrap.querySelector("#metaSubject").value = (hasInfo ? pdfLibDoc.getSubject() : "") || "";
         wrap.querySelector("#metaKeywords").value = Array.isArray(rawKw) ? rawKw.join(", ") : (rawKw || "");
-        wrap.querySelector("#metaCreator").value = pdfLibDoc.getCreator() || "";
-        wrap.querySelector("#metaProducer").value = pdfLibDoc.getProducer() || "";
+        wrap.querySelector("#metaCreator").value = (hasInfo ? pdfLibDoc.getCreator() : "") || "";
+        wrap.querySelector("#metaProducer").value = (hasInfo ? pdfLibDoc.getProducer() : "") || "";
 
-        const created = pdfLibDoc.getCreationDate();
-        wrap.querySelector("#metaDocSummary").innerHTML = `
-          <strong>File:</strong> ${esc(file.name)}<br>
-          <strong>Size:</strong> ${esc(formatBytes(file.size))}<br>
-          <strong>Pages:</strong> ${pdfLibDoc.getPageCount()}<br>
-          <strong>Created:</strong> ${esc(created ? created.toLocaleDateString() : "Not specified")}
-        `;
+        renderDocSummary(currentFileName, currentFileSize);
       } catch (err) {
         showToast("Error loading PDF: " + err.message);
       }
@@ -1747,6 +1764,8 @@
     wrap.querySelector("#metaResetBtn").addEventListener("click", () => {
       originalArrayBuffer = null;
       pdfLibDoc = null;
+      currentFileName = "";
+      currentFileSize = 0;
       wrap.querySelector("#metaDropzone").style.display = "block";
       wrap.querySelector("#metaStageWrap").style.display = "none";
       wrap.querySelector("#metaSaveBtn").disabled = true;
@@ -1788,15 +1807,45 @@
         await ensureLibs(["pdf-lib"]);
         if (disposed || !pdfLibDoc) return;
 
-        pdfLibDoc.setTitle("");
-        pdfLibDoc.setAuthor("");
-        pdfLibDoc.setSubject("");
-        pdfLibDoc.setKeywords([]);
-        pdfLibDoc.setCreator("");
-        pdfLibDoc.setProducer("");
+        const { PDFName, PDFRef } = window.PDFLib;
+        const deleteDictEntry = (dict, keyName) => {
+          if (!dict) return;
+          const key = PDFName.of(keyName);
+          const val = dict.get(key);
+          if (val instanceof PDFRef) {
+            pdfLibDoc.context.delete(val);
+          }
+          dict.delete(key);
+        };
+
+        deleteDictEntry(pdfLibDoc.catalog, "Metadata");
+        deleteDictEntry(pdfLibDoc.catalog, "PieceInfo");
+
+        for (const page of pdfLibDoc.getPages()) {
+          deleteDictEntry(page.node, "Metadata");
+          deleteDictEntry(page.node, "PieceInfo");
+        }
+
+        if (pdfLibDoc.context && pdfLibDoc.context.trailerInfo && pdfLibDoc.context.trailerInfo.Info) {
+          const infoRef = pdfLibDoc.context.trailerInfo.Info;
+          if (infoRef instanceof PDFRef) {
+            pdfLibDoc.context.delete(infoRef);
+          }
+          delete pdfLibDoc.context.trailerInfo.Info;
+        }
 
         const bytes = await pdfLibDoc.save();
         if (disposed) return;
+        currentFileSize = bytes.byteLength;
+
+        wrap.querySelector("#metaTitle").value = "";
+        wrap.querySelector("#metaAuthor").value = "";
+        wrap.querySelector("#metaSubject").value = "";
+        wrap.querySelector("#metaKeywords").value = "";
+        wrap.querySelector("#metaCreator").value = "";
+        wrap.querySelector("#metaProducer").value = "";
+        renderDocSummary(currentFileName, currentFileSize);
+
         triggerDownload(new Blob([bytes], { type: "application/pdf" }), "clean-anonymized.pdf");
         showToast("All metadata stripped! Clean PDF downloaded.");
       } catch (err) {
