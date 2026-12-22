@@ -16,14 +16,9 @@
 
 <!-- Fonts: Clash Display + Satoshi from Fontshare -->
 <link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://unpkg.com">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com">
 <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
-
-<!-- External Libraries for 100% Client-Side Processing -->
-<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="qrcode.min.js"></script>
-<script src="jspdf.umd.min.js"></script>
 
 <link rel="stylesheet" href="styles.css?v=20261220a">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
@@ -511,6 +506,6 @@
 <!-- Global Toast Alert (Fixed bottom center) -->
 <div class="wb-toast" id="wbToast" hidden></div>
 
-<script src="app.js?v=20261220a"></script>
+<script src="app.js?v=20261220a" defer></script>
 </body>
 </html>

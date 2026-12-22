@@ -7,10 +7,153 @@
 (function () {
   "use strict";
 
-  // PDF.js worker setup
-  if (window.pdfjsLib) {
-    window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  // =========================================================================
+  // ON-DEMAND VENDOR SCRIPT LOADER (Deduplicated + Retryable)
+  // =========================================================================
+  const PDFJS_WORKER_SRC =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+  const VENDOR_LIBRARIES = {
+    PDFLib: {
+      url: "https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js",
+      isReady: () => Boolean(window.PDFLib)
+    },
+    pdfjsLib: {
+      url: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
+      isReady: () => Boolean(window.pdfjsLib),
+      onLoad: () => {
+        if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_SRC;
+        }
+      }
+    },
+    JSZip: {
+      url: "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js",
+      isReady: () => Boolean(window.JSZip)
+    },
+    QRCode: {
+      url: "qrcode.min.js",
+      isReady: () => Boolean(window.QRCode)
+    },
+    jspdf: {
+      url: "jspdf.umd.min.js",
+      isReady: () => Boolean(window.jspdf && window.jspdf.jsPDF)
+    }
+  };
+
+  const TOOL_DEPENDENCIES = {
+    "sign-pdf": ["PDFLib", "pdfjsLib"],
+    "compare-pdf": ["pdfjsLib"],
+    "scan-to-pdf": ["PDFLib"],
+    "qr-barcode-studio": ["QRCode"],
+    "merge-pdf": ["PDFLib"],
+    "split-pdf": ["PDFLib", "JSZip"],
+    "rotate-organize-pdf": ["PDFLib", "pdfjsLib"],
+    "compress-pdf": ["PDFLib", "pdfjsLib"],
+    "add-page-numbers-pdf": ["PDFLib"],
+    "grayscale-pdf": ["PDFLib", "pdfjsLib"],
+    "invert-pdf-darkmode": ["PDFLib", "pdfjsLib"],
+    "reverse-pdf": ["PDFLib"],
+    "nup-pdf": ["PDFLib"],
+    "header-footer-pdf": ["PDFLib"],
+    "blank-page-remover-pdf": ["PDFLib", "pdfjsLib"],
+    "pdf-margin-pad": ["PDFLib"],
+    "image-to-pdf": ["PDFLib"],
+    "pdf-to-image": ["pdfjsLib", "JSZip"],
+    "convert-image": ["JSZip"],
+    "svg-to-png": [],
+    "favicon-generator": ["JSZip"],
+    "extract-pdf-images": ["pdfjsLib", "JSZip"],
+    "compress-image": [],
+    "crop-resize-image": [],
+    "image-filters": [],
+    "rounded-corners-image": [],
+    "border-frame-image": [],
+    "vignette-shadow-image": [],
+    "censor-blur-image": [],
+    "text-caption-image": [],
+    "collage-grid-maker": [],
+    "color-palette-extractor": [],
+    "flip-mirror-image": [],
+    "dpi-converter-image": [],
+    "invert-image-colors": [],
+    "black-and-white-image": [],
+    "sharpen-image": [],
+    "noise-grain-image": [],
+    "watermark-studio": ["PDFLib"],
+    "protect-pdf": ["pdfjsLib", "jspdf"],
+    "unlock-pdf": ["PDFLib", "pdfjsLib"],
+    "pdf-metadata": ["PDFLib"],
+    "exif-metadata-stripper": [],
+    "flatten-pdf": ["PDFLib"],
+    "extract-pdf-text": ["pdfjsLib"]
+  };
+
+  const vendorLoadPromises = new Map();
+
+  function loadVendorLibrary(key) {
+    const lib = VENDOR_LIBRARIES[key];
+    if (!lib) {
+      return Promise.reject(new Error(`Unknown vendor library: ${key}`));
+    }
+    if (lib.isReady()) {
+      if (lib.onLoad) lib.onLoad();
+      return Promise.resolve();
+    }
+    if (vendorLoadPromises.has(key)) {
+      return vendorLoadPromises.get(key);
+    }
+
+    const promise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = lib.url;
+      script.async = true;
+      script.dataset.vendorLib = key;
+
+      script.onload = () => {
+        if (!lib.isReady()) {
+          script.remove();
+          vendorLoadPromises.delete(key);
+          reject(new Error(`Library ${key} loaded without initializing its global`));
+          return;
+        }
+        if (lib.onLoad) lib.onLoad();
+        resolve();
+      };
+
+      script.onerror = () => {
+        script.remove();
+        vendorLoadPromises.delete(key);
+        reject(new Error(`Failed to load library ${key} (${lib.url})`));
+      };
+
+      document.head.appendChild(script);
+    });
+
+    vendorLoadPromises.set(key, promise);
+    return promise;
+  }
+
+  function getToolDependencies(tool) {
+    if (!tool) return [];
+    if (Object.prototype.hasOwnProperty.call(TOOL_DEPENDENCIES, tool.slug)) {
+      return TOOL_DEPENDENCIES[tool.slug];
+    }
+    const isPdfTool = tool.type === "pdf" || (tool.accept && tool.accept.includes(".pdf"));
+    return isPdfTool ? ["PDFLib"] : [];
+  }
+
+  function areToolDependenciesLoaded(deps) {
+    return deps.every((key) => {
+      const lib = VENDOR_LIBRARIES[key];
+      return Boolean(lib && lib.isReady());
+    });
+  }
+
+  function loadToolDependencies(tool) {
+    const deps = getToolDependencies(tool);
+    if (deps.length === 0) return Promise.resolve();
+    return Promise.all(deps.map((key) => loadVendorLibrary(key)));
   }
 
   // DOM Helpers
@@ -1433,7 +1576,10 @@
   // -------------------------------------------------------------
   // Multi-Page Full-Screen Router & Workspace Navigation
   // -------------------------------------------------------------
+  let navRequestId = 0;
+
   function navigateToHome() {
+    navRequestId += 1;
     activeTool = null;
     window.__activeToolDropHandler = null;
     if (location.hash && location.hash !== "#/" && location.hash !== "#") {
@@ -1449,8 +1595,19 @@
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
-  function navigateToTool(tool) {
+  function mountToolWorkbench(body, tool) {
+    body.innerHTML = "";
+    if (WORKBENCH_HANDLERS[tool.slug]) {
+      WORKBENCH_HANDLERS[tool.slug](body, tool);
+    } else {
+      buildGenericCanvasOrPdfView(body, tool);
+    }
+  }
+
+  async function navigateToTool(tool) {
+    const requestId = ++navRequestId;
     activeTool = tool;
+    window.__activeToolDropHandler = null;
     const targetHash = "#" + tool.slug;
     const curHashSlug = (location.hash || "").replace(/^#\/?/, "").toLowerCase().trim();
     if (curHashSlug !== tool.slug) {
@@ -1503,12 +1660,45 @@
     if (chainingBar) chainingBar.hidden = true;
 
     const body = $("toolPageBody") || $("modalBody");
-    body.innerHTML = "";
+    const deps = getToolDependencies(tool);
 
-    if (WORKBENCH_HANDLERS[tool.slug]) {
-      WORKBENCH_HANDLERS[tool.slug](body, tool);
-    } else {
-      buildGenericCanvasOrPdfView(body, tool);
+    if (deps.length === 0 || areToolDependenciesLoaded(deps)) {
+      deps.forEach((key) => {
+        const lib = VENDOR_LIBRARIES[key];
+        if (lib && lib.onLoad) lib.onLoad();
+      });
+      mountToolWorkbench(body, tool);
+      return;
+    }
+
+    body.innerHTML = `
+      <div class="wb-section" style="text-align:center;padding:40px 20px;">
+        <p style="font-size:15px;color:var(--ink2);margin:0;">Loading ${esc(tool.title)} engine...</p>
+      </div>
+    `;
+
+    try {
+      await loadToolDependencies(tool);
+      if (requestId !== navRequestId || activeTool !== tool) {
+        return;
+      }
+      mountToolWorkbench(body, tool);
+    } catch (err) {
+      console.error("Failed to load tool dependencies:", err);
+      if (requestId !== navRequestId || activeTool !== tool) {
+        return;
+      }
+      body.innerHTML = `
+        <div class="wb-section" style="text-align:center;padding:40px 20px;">
+          <p style="font-size:15px;color:var(--ink2);margin:0 0 14px;">Unable to load required libraries for ${esc(tool.title)}.</p>
+          <button class="btn btn-primary" id="retryToolLoadBtn" type="button">Retry</button>
+        </div>
+      `;
+      const retryBtn = body.querySelector("#retryToolLoadBtn");
+      if (retryBtn) {
+        retryBtn.addEventListener("click", () => navigateToTool(tool));
+      }
+      showToast("Failed to load tool libraries. Check your connection and retry.");
     }
   }
 
