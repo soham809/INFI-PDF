@@ -6417,6 +6417,7 @@
 
   WORKBENCH_HANDLERS["protect-pdf"] = function (container) {
     let pdfFile = null;
+    let pdfBuffer = null;
     let pdfDoc = null;
 
     const wrap = document.createElement("div");
@@ -6470,6 +6471,7 @@
       if (!f) return;
       pdfFile = f;
       const buf = await f.arrayBuffer();
+      pdfBuffer = buf.slice(0);
       pdfDoc = await window.pdfjsLib.getDocument({ data: buf }).promise;
       wrap.querySelector("#encFileInfo").textContent = `${f.name} — ${pdfDoc.numPages} Pages`;
       wrap.querySelector("#encOptions").style.display = "block";
@@ -6481,7 +6483,11 @@
     wrap.querySelector("#encDownload").addEventListener("click", async () => {
       const pass = wrap.querySelector("#encUserPass").value;
       const confirmPass = wrap.querySelector("#encConfirmPass").value;
-      const ownerPass = wrap.querySelector("#encOwnerPass").value || pass;
+      const explicitOwnerPass = wrap.querySelector("#encOwnerPass").value;
+      const allowPrint = wrap.querySelector("#encAllowPrint").checked;
+      const allowCopy = wrap.querySelector("#encAllowCopy").checked;
+      const allowModify = wrap.querySelector("#encAllowModify").checked;
+      const hasRestrictions = !allowPrint || !allowCopy || !allowModify;
 
       if (!pass) {
         showToast("Please enter a password to lock the document!");
@@ -6493,63 +6499,65 @@
         wrap.querySelector("#encConfirmPass").focus();
         return;
       }
+      if (explicitOwnerPass && hasRestrictions && explicitOwnerPass === pass) {
+        showToast("Owner password must differ from user password when restrictions are enabled.");
+        wrap.querySelector("#encOwnerPass").focus();
+        return;
+      }
 
-      if (!window.jspdf || !window.jspdf.jsPDF) {
+      if (!window.PDFEncryptAES256 || !window.PDFLib) {
         showToast("Encryption library loading, please try again in a moment...");
         return;
       }
 
+      const ownerPass = explicitOwnerPass || window.PDFEncryptAES256.generateRandomOwnerPassword();
+
       const btn = wrap.querySelector("#encDownload");
       btn.disabled = true;
-      btn.textContent = "Encrypting PDF with Password...";
+      btn.textContent = "Encrypting PDF with AES-256...";
 
       try {
-        const { jsPDF } = window.jspdf;
-        const total = pdfDoc.numPages;
-        const allowPrint = wrap.querySelector("#encAllowPrint").checked;
-        const allowCopy = wrap.querySelector("#encAllowCopy").checked;
-        const allowModify = wrap.querySelector("#encAllowModify").checked;
+        let sourceBytes = new Uint8Array(pdfBuffer);
+        try {
+          await window.PDFLib.PDFDocument.load(sourceBytes);
+        } catch (_loadErr) {
+          // Fallback: rebuild clean PDF via pdf-lib if input PDF is already encrypted/restricted
+          const { PDFDocument } = window.PDFLib;
+          const total = pdfDoc.numPages;
+          const rebuiltPdf = await PDFDocument.create();
+          for (let p = 1; p <= total; p++) {
+            btn.textContent = `Preparing Page ${p} of ${total}...`;
+            const page = await pdfDoc.getPage(p);
+            const vp = page.getViewport({ scale: 2.0 });
+            const canvas = document.createElement("canvas");
+            canvas.width = vp.width;
+            canvas.height = vp.height;
+            const ctx = canvas.getContext("2d");
+            await page.render({ canvasContext: ctx, viewport: vp }).promise;
 
-        const perms = [];
-        if (allowPrint) perms.push("print");
-        if (allowCopy) perms.push("copy");
-        if (allowModify) perms.push("modify");
+            const blob = await new Promise((res) => canvas.toBlob(res, "image/jpeg", 0.95));
+            const imgBytes = await blob.arrayBuffer();
+            const embeddedImg = await rebuiltPdf.embedJpg(imgBytes);
+            const origVp = page.getViewport({ scale: 1.0 });
+            const newP = rebuiltPdf.addPage([origVp.width, origVp.height]);
+            newP.drawImage(embeddedImg, { x: 0, y: 0, width: origVp.width, height: origVp.height });
+          }
+          sourceBytes = await rebuiltPdf.save({ useObjectStreams: false });
+        }
 
-        const page1 = await pdfDoc.getPage(1);
-        const vp1 = page1.getViewport({ scale: 1.0 });
-
-        const encPdf = new jsPDF({
-          orientation: vp1.width > vp1.height ? "landscape" : "portrait",
-          unit: "pt",
-          format: [vp1.width, vp1.height],
-          encryption: {
-            userPassword: pass,
-            ownerPassword: ownerPass,
-            userPermissions: perms
+        btn.textContent = "Applying AES-256 Encryption...";
+        const encryptedBytes = await window.PDFEncryptAES256.encryptPdfBytes(sourceBytes, {
+          userPassword: pass,
+          ownerPassword: ownerPass,
+          permissions: {
+            allowPrint: allowPrint,
+            allowCopy: allowCopy,
+            allowModify: allowModify
           }
         });
 
-        for (let p = 1; p <= total; p++) {
-          btn.textContent = `Encrypting Page ${p} of ${total}...`;
-          const page = await pdfDoc.getPage(p);
-          const vp = page.getViewport({ scale: 2.0 });
-          const canvas = document.createElement("canvas");
-          canvas.width = vp.width;
-          canvas.height = vp.height;
-          const ctx = canvas.getContext("2d");
-          await page.render({ canvasContext: ctx, viewport: vp }).promise;
-
-          const imgData = canvas.toDataURL("image/jpeg", 0.95);
-          const origVp = page.getViewport({ scale: 1.0 });
-
-          if (p > 1) {
-            encPdf.addPage([origVp.width, origVp.height], origVp.width > origVp.height ? "landscape" : "portrait");
-          }
-          encPdf.addImage(imgData, "JPEG", 0, 0, origVp.width, origVp.height);
-        }
-
-        encPdf.save("encrypted-protected.pdf");
-        showToast("🔒 PDF encrypted and protected with password!");
+        triggerDownload(new Blob([encryptedBytes], { type: "application/pdf" }), "encrypted-protected.pdf");
+        showToast("🔒 PDF encrypted with AES-256 and protected with password!");
       } catch (err) {
         showToast("Encryption error: " + err.message);
       } finally {
@@ -6560,6 +6568,7 @@
 
     wrap.querySelector("#encReset").addEventListener("click", () => {
       pdfFile = null;
+      pdfBuffer = null;
       pdfDoc = null;
       wrap.querySelector("#encOptions").style.display = "none";
       wrap.querySelector("#encBottomBar").style.display = "none";

@@ -1,5 +1,5 @@
 // INFIPDF Offline Service Worker
-const CACHE_NAME = "infipdf-cache-v11";
+const CACHE_NAME = "infipdf-cache-v12";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -9,6 +9,7 @@ const STATIC_ASSETS = [
   "./logo.svg",
   "./qrcode.min.js",
   "./jspdf.umd.min.js",
+  "./pdf-encrypt-aes256.js",
   "./manifest.json",
   "https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700,900&display=swap",
   "https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js",
