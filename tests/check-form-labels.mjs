@@ -23,6 +23,17 @@ const repoRoot = path.resolve(__dirname, "..");
 
 const indexHtml = fs.readFileSync(path.join(repoRoot, "index.html"), "utf8");
 const appJs = fs.readFileSync(path.join(repoRoot, "app.js"), "utf8");
+const toolsDir = path.join(repoRoot, "tools");
+const toolFiles = fs.existsSync(toolsDir)
+  ? fs
+      .readdirSync(toolsDir)
+      .filter((f) => f.endsWith(".js"))
+      .sort()
+      .map((f) => ({
+        name: `tools/${f}`,
+        source: fs.readFileSync(path.join(toolsDir, f), "utf8")
+      }))
+  : [];
 
 const errors = [];
 
@@ -60,11 +71,11 @@ function checkFile(filename, source) {
   for (const m of source.matchAll(/<(input|select|textarea)\b[^>]*>/gi)) {
     const tag = m[0];
     const tagName = m[1].toLowerCase();
-    // Skip hidden file inputs (display:none) triggered by dropzone buttons
+    // Skip hidden file inputs (display:none or HTML hidden attribute) triggered by dropzone buttons
     const isHiddenFile =
       tagName === "input" &&
       /\btype=["']file["']/i.test(tag) &&
-      /display\s*:\s*none/i.test(tag);
+      (/display\s*:\s*none/i.test(tag) || /\bhidden\b/i.test(tag));
     if (isHiddenFile) continue;
 
     // Check if inside a wrapping <label>...</label>
@@ -88,16 +99,20 @@ function checkFile(filename, source) {
 
 checkFile("index.html", indexHtml);
 checkFile("app.js", appJs);
+for (const tf of toolFiles) {
+  checkFile(tf.name, tf.source);
+}
 
 // 4. Specific regression assertions from specification
 if (!/<label\b[^>]*\bfor=["']q["'][^>]*class=["'][^"']*\bsr-only\b[^"']*["'][^>]*>[^<]+<\/label>/i.test(indexHtml)) {
   errors.push('index.html: Expected <label for="q" class="sr-only">...</label> for search input #q');
 }
 
+const allToolSource = [appJs, ...toolFiles.map((tf) => tf.source)].join("\n");
 for (const groupId of ["sigPosGrid", "colThumbStrip"]) {
-  const hasGroup = new RegExp(`renderControlGroup\\([\\s\\S]*?groupId\\s*:\\s*["']${groupId}["']`).test(appJs);
+  const hasGroup = new RegExp(`renderControlGroup\\([\\s\\S]*?groupId\\s*:\\s*["']${groupId}["']`).test(allToolSource);
   if (!hasGroup) {
-    errors.push(`app.js: Expected #${groupId} to be rendered via renderControlGroup with role="group" and aria-labelledby`);
+    errors.push(`Expected #${groupId} to be rendered via renderControlGroup with role="group" and aria-labelledby`);
   }
 }
 
