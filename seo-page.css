@@ -31,7 +31,7 @@
 }
 
 .seo-breadcrumb .sep {
-  opacity: 0.45;
+  opacity: 0.7;
 }
 
 .seo-hero-card {
@@ -170,8 +170,12 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #16A34A;
+  background: #15803D;
   flex-shrink: 0;
+}
+
+[data-theme="dark"] .seo-trust-dot {
+  background: #4ADE80;
 }
 
 .seo-section {
@@ -336,5 +340,42 @@
   .seo-secondary-btn {
     width: 100%;
     justify-content: center;
+  }
+}
+
+/* High-visibility keyboard focus indicators */
+.seo-breadcrumb a:focus-visible,
+.seo-launch-btn:focus-visible,
+.seo-secondary-btn:focus-visible,
+.seo-related-card:focus-visible,
+.seo-footer a:focus-visible {
+  outline: 2.5px solid var(--focus-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--focus-ring-soft);
+}
+
+.seo-related-card:focus-visible {
+  border-color: var(--orange);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+
+  .seo-launch-btn:hover,
+  .seo-launch-btn:active,
+  .seo-related-card:hover {
+    transform: none !important;
   }
 }
