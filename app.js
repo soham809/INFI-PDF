@@ -1287,7 +1287,7 @@
         rebuiltBtn.focus();
       } else {
         const fallbackFocus =
-          document.querySelector("#toolList .card-launch-link") || $("emptyResetBtn") || $("q");
+          document.querySelector("#toolList .card-title-link") || $("emptyResetBtn") || $("q");
         if (fallbackFocus) fallbackFocus.focus();
       }
     }
@@ -1484,11 +1484,11 @@
       <div class="card-top-row">
         <div class="card-icon-badge ${categoryBadgeClass}" aria-hidden="true">${toolIcon}</div>
         <span class="card-kw-badge">${esc(tool.keyword)}</span>
-        <button class="card-star-btn ${starred ? "starred" : ""}" type="button" aria-label="${starred ? `Unpin ${esc(tool.title)}` : `Pin ${esc(tool.title)}`}" aria-pressed="${starred ? "true" : "false"}" title="Pin tool to favorites">
-          &#9733;
+        <button class="card-star-btn ${starred ? "starred" : ""}" type="button" aria-label="Pin ${esc(tool.title)} to favorites" aria-pressed="${starred ? "true" : "false"}" title="${starred ? "Unpin from favorites" : "Pin tool to favorites"}">
+          <span aria-hidden="true">★</span>
         </button>
       </div>
-      <h3 class="card-title"><a href="#${esc(tool.slug)}" class="card-launch-link">${esc(tool.title)}</a></h3>
+      <h3 class="card-title"><a class="card-title-link" href="#${esc(tool.slug)}">${esc(tool.title)}</a></h3>
       <p class="card-desc">${rich(tool.description)}</p>
       <div class="card-footer">
         <span class="card-tag">${esc(tool.size || tool.meta)}</span>
@@ -1496,28 +1496,24 @@
       </div>
     `;
 
-    // Star toggle button (independent control above stretched link)
-    el.querySelector(".card-star-btn").addEventListener("click", (e) => {
+    // Star toggle button (sibling control above stretched link)
+    const starBtn = el.querySelector(".card-star-btn");
+    starBtn.addEventListener("click", (e) => {
       e.stopPropagation();
+      const hadFocus = document.activeElement === starBtn;
       toggleFavorite(tool.slug);
+      if (hadFocus) {
+        const updatedCard = document.getElementById(tool.slug);
+        const updatedStar = updatedCard && updatedCard.querySelector(".card-star-btn");
+        if (updatedStar) updatedStar.focus();
+      }
     });
 
-    // Stretched primary launch link inside h3 (supports Enter, click, and Cmd/Ctrl+click)
-    const launchLink = el.querySelector(".card-launch-link");
-    if (launchLink) {
-      launchLink.addEventListener("click", (e) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        e.preventDefault();
-        e.stopPropagation();
-        navigateToTool(tool);
-      });
-    }
-
-    // Fallback card click without interfering with text selection or star button
-    el.addEventListener("click", (e) => {
-      if (e.target.closest(".card-star-btn") || e.target.closest(".card-launch-link")) return;
-      const selection = window.getSelection ? window.getSelection().toString() : "";
-      if (selection) return;
+    // Native stretched link launches the tool on click or Enter
+    const cardLink = el.querySelector(".card-title-link");
+    cardLink.addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
       navigateToTool(tool);
     });
 
@@ -1717,25 +1713,22 @@
   // -------------------------------------------------------------
   function setupSidebarDropzone() {
     const sdz = $("sidebarDropzone");
+    const sdzBtn = $("sidebarDropBtn");
     const sdzInput = $("sidebarDropInput");
     if (!sdz || !sdzInput) return;
 
-    if (!sdz.hasAttribute("tabindex")) sdz.setAttribute("tabindex", "0");
-    if (!sdz.hasAttribute("role")) sdz.setAttribute("role", "button");
-    if (!sdz.hasAttribute("aria-label")) {
-      sdz.setAttribute("aria-label", "Quick Drop Zone: drop or press Enter to preload a PDF or image");
+    sdzInput.addEventListener("click", (e) => e.stopPropagation());
+
+    if (sdzBtn) {
+      sdzBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        sdzInput.click();
+      });
     }
 
     sdz.addEventListener("click", (e) => {
-      if (e.target === sdzInput) return;
+      if (e.target === sdzInput || (sdzBtn && e.target.closest("#sidebarDropBtn"))) return;
       sdzInput.click();
-    });
-
-    sdz.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        sdzInput.click();
-      }
     });
 
     sdzInput.addEventListener("change", () => {
@@ -2123,14 +2116,6 @@
   function createDropzone(accept, multiple, onFiles) {
     const wrap = document.createElement("div");
     wrap.className = "dropzone";
-    wrap.setAttribute("tabindex", "0");
-    wrap.setAttribute("role", "button");
-    wrap.setAttribute(
-      "aria-label",
-      multiple
-        ? "Drop files here or press Enter or Space to browse files"
-        : "Drop file here or press Enter or Space to browse file"
-    );
 
     wrap.innerHTML = `
       <div class="dropzone-icon" aria-hidden="true">
@@ -2142,21 +2127,23 @@
       </div>
       <h4>Drag &amp; drop files here</h4>
       <p>or click to browse from your device</p>
-      <span class="browse-pill">Browse ${multiple ? "Files" : "File"}</span>
+      <button type="button" class="browse-pill">Browse ${multiple ? "Files" : "File"}</button>
       <input type="file" accept="${esc(accept || "")}" ${multiple ? "multiple" : ""} tabindex="-1" aria-hidden="true" style="display:none;">
     `;
 
     const input = wrap.querySelector("input");
-    wrap.addEventListener("click", (e) => {
-      if (e.target === input) return;
+    const browseBtn = wrap.querySelector(".browse-pill");
+
+    input.addEventListener("click", (e) => e.stopPropagation());
+
+    browseBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
       input.click();
     });
 
-    wrap.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        input.click();
-      }
+    wrap.addEventListener("click", (e) => {
+      if (e.target === input || e.target.closest(".browse-pill")) return;
+      input.click();
     });
 
     input.addEventListener("change", () => {

@@ -571,19 +571,43 @@ input, textarea, [contenteditable="true"], .file-name, .text-output-box, pre, co
   background: var(--surface-warm);
   border: 1.5px dashed var(--line-strong);
   border-radius: 14px;
-  padding: 12px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
+  padding: 0;
   transition: all 0.2s ease;
 }
 
-.sidebar-drop-card:hover, .sidebar-drop-card.dragover {
+.sidebar-drop-card:hover, .sidebar-drop-card.dragover, .sidebar-drop-card:focus-within {
   border-color: var(--orange);
   background: var(--amber-bg);
   transform: translateY(-2px);
   box-shadow: 0 4px 14px -4px rgba(232, 89, 12, 0.25);
+}
+
+.sidebar-drop-card:focus-within {
+  box-shadow: 0 0 0 3px rgba(232, 89, 12, 0.28), 0 4px 14px -4px rgba(232, 89, 12, 0.25);
+}
+
+[data-theme="dark"] .sidebar-drop-card:focus-within {
+  box-shadow: 0 0 0 3px rgba(255, 106, 26, 0.4), 0 4px 14px -4px rgba(232, 89, 12, 0.25);
+}
+
+.sidebar-drop-trigger {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.sidebar-drop-trigger:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
 }
 
 .sdc-icon {
@@ -764,10 +788,24 @@ input, textarea, [contenteditable="true"], .file-name, .text-output-box, pre, co
   overflow: hidden;
 }
 
-.tool-card:hover {
+.tool-card:hover, .tool-card:focus-within {
   transform: translateY(-2px);
   border-color: rgba(232, 89, 12, 0.35);
   box-shadow: var(--sh-card-hover);
+}
+
+.tool-card:focus-within {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px rgba(232, 89, 12, 0.28), var(--sh-card-hover);
+}
+
+[data-theme="dark"] .tool-card:focus-within {
+  box-shadow: 0 0 0 3px rgba(255, 106, 26, 0.4), var(--sh-card-hover);
+}
+
+.tool-card:has(.card-title-link:focus-visible) {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
 }
 
 .tool-card:active {
@@ -867,6 +905,13 @@ input, textarea, [contenteditable="true"], .file-name, .text-output-box, pre, co
   transform: scale(1.1);
 }
 
+.card-star-btn:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+  border-color: var(--orange);
+  color: var(--orange);
+}
+
 .card-star-btn.starred {
   background: var(--amber-bg);
   border-color: #F5A12E;
@@ -882,17 +927,23 @@ input, textarea, [contenteditable="true"], .file-name, .text-output-box, pre, co
   letter-spacing: -0.01em;
 }
 
-.card-launch-link {
+.card-title-link {
   color: inherit;
   text-decoration: none;
 }
 
-.card-launch-link::after {
+.card-title-link::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 1;
   border-radius: 16px;
+}
+
+.card-title-link:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
 .card-desc {
@@ -1401,11 +1452,19 @@ input, textarea, [contenteditable="true"], .file-name, .text-output-box, pre, co
   border-color: rgba(255, 255, 255, 0.2);
 }
 
-.dropzone:hover, .dropzone.dragover {
+.dropzone:hover, .dropzone.dragover, .dropzone:focus-within {
   border-color: var(--orange);
   background: var(--amber-bg);
   transform: translateY(-2px);
   box-shadow: 0 10px 24px -10px rgba(232, 89, 12, 0.25);
+}
+
+.dropzone:focus-within {
+  box-shadow: 0 0 0 3px rgba(232, 89, 12, 0.22), 0 10px 24px -10px rgba(232, 89, 12, 0.25);
+}
+
+[data-theme="dark"] .dropzone:focus-within {
+  box-shadow: 0 0 0 3px rgba(255, 106, 26, 0.35), 0 10px 24px -10px rgba(232, 89, 12, 0.25);
 }
 
 .dropzone-icon {
@@ -1439,6 +1498,12 @@ input, textarea, [contenteditable="true"], .file-name, .text-output-box, pre, co
 }
 
 .dropzone .browse-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
   background: var(--inverse-bg);
   color: var(--inverse-fg);
   font-size: 12.5px;
@@ -1447,6 +1512,16 @@ input, textarea, [contenteditable="true"], .file-name, .text-output-box, pre, co
   border-radius: 999px;
   margin-top: 4px;
   box-shadow: 0 4px 12px -4px rgba(20, 18, 14, 0.4);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dropzone .browse-pill:focus-visible {
+  outline: 2.5px solid var(--orange);
+  outline-offset: 3px;
+}
+
+[data-theme="dark"] .dropzone .browse-pill:focus-visible {
+  outline-color: #FFFFFF;
 }
 
 /* General Workbench Sections */
@@ -3178,16 +3253,12 @@ summary:focus-visible,
   box-shadow: 0 0 0 4px var(--focus-ring-soft), var(--sh-card-hover);
 }
 
-.card-launch-link:focus-visible {
-  outline: 2px solid transparent;
-}
-
-.card-launch-link:focus-visible::after {
+.card-title-link:focus-visible::after {
   outline: 2.5px solid var(--focus-ring);
   outline-offset: -2.5px;
 }
 
-.tool-card:has(.card-launch-link:focus-visible) {
+.tool-card:has(.card-title-link:focus-visible) {
   border-color: var(--orange);
   box-shadow: 0 0 0 3px var(--focus-ring-soft), var(--sh-card-hover);
 }

@@ -195,16 +195,18 @@
     </div>
 
     <!-- Quick Drop Zone Card at Sidebar Bottom -->
-    <div class="sidebar-drop-card" id="sidebarDropzone" role="button" tabindex="0" aria-label="Quick Drop Zone: drop or press Enter to preload a PDF or image" title="Drag & drop or click to preload any file">
-      <div class="sdc-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
-        </svg>
-      </div>
-      <div class="sdc-text">
-        <strong>Quick Drop Zone</strong>
-        <span>Drop PDF or Image to launch</span>
-      </div>
+    <div class="sidebar-drop-card" id="sidebarDropzone" title="Drag & drop or click to preload any file">
+      <button type="button" class="sidebar-drop-trigger" id="sidebarDropBtn">
+        <span class="sdc-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+        </span>
+        <span class="sdc-text">
+          <strong>Quick Drop Zone</strong>
+          <span>Drop PDF or Image to launch</span>
+        </span>
+      </button>
     </div>
     <input type="file" id="sidebarDropInput" accept=".pdf,image/*" hidden tabindex="-1" aria-hidden="true">
   </aside>
