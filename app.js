@@ -867,42 +867,104 @@
   ];
 
 
+  const TOOLS_BY_SLUG = new Map();
+  const TOOL_SEARCH_HAYSTACKS = new Map();
+  TOOLS.forEach((t) => {
+    TOOLS_BY_SLUG.set(t.slug, t);
+    TOOL_SEARCH_HAYSTACKS.set(
+      t.slug,
+      (t.keyword + " " + t.title + " " + t.description + " " + t.type).toLowerCase()
+    );
+  });
+
+  const TOOL_CARD_ENTRIES = [];
+  const TOOL_CARD_MAP = new Map();
+  let toolCardsMounted = false;
+
   let currentFilter = "all";
   let activeTool = null;
 
   // -------------------------------------------------------------
-  // Pinned Favorites Feature (localStorage)
+  // Pinned Favorites Feature (localStorage + in-memory Set cache)
   // -------------------------------------------------------------
-  function getFavorites() {
+  const FAVORITES_STORAGE_KEY = "infipdf_favs";
+
+  function readFavoritesFromStorage() {
     try {
-      return JSON.parse(localStorage.getItem("infipdf_favs") || "[]");
+      const parsed = JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY) || "[]");
+      return Array.isArray(parsed) ? parsed : [];
     } catch (e) {
       return [];
     }
   }
 
+  let favoritesSet = new Set(readFavoritesFromStorage());
+
+  function getFavorites() {
+    return Array.from(favoritesSet);
+  }
+
   function isStarred(slug) {
-    return getFavorites().includes(slug);
+    return favoritesSet.has(slug);
   }
 
   function toggleFavorite(slug) {
-    let favs = getFavorites();
-    if (favs.includes(slug)) {
-      favs = favs.filter((s) => s !== slug);
-      showToast("Removed from pinned tools");
-    } else {
-      favs.push(slug);
+    const nextStarred = !favoritesSet.has(slug);
+    if (nextStarred) {
+      favoritesSet.add(slug);
       showToast("⭐ Pinned to top favorites!");
+    } else {
+      favoritesSet.delete(slug);
+      showToast("Removed from pinned tools");
     }
-    localStorage.setItem("infipdf_favs", JSON.stringify(favs));
+    try {
+      localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(Array.from(favoritesSet)));
+    } catch (e) {
+      // Ignore storage write errors (e.g. private browsing / quota exceeded)
+    }
+
+    const entry = TOOL_CARD_MAP.get(slug);
+    if (entry && entry.starBtn) {
+      entry.starBtn.classList.toggle("starred", nextStarred);
+    }
+
+    if (activeTool && activeTool.slug === slug) {
+      const pageStarBtn = $("toolPageStarBtn");
+      if (pageStarBtn) {
+        pageStarBtn.classList.toggle("starred", nextStarred);
+      }
+    }
+
     updateCategoryCounts();
-    renderList();
+    if (currentFilter === "starred") {
+      renderList();
+    }
+  }
+
+  function syncFavoritesFromStorage() {
+    favoritesSet = new Set(readFavoritesFromStorage());
+    for (let i = 0; i < TOOL_CARD_ENTRIES.length; i++) {
+      const entry = TOOL_CARD_ENTRIES[i];
+      if (entry.starBtn) {
+        entry.starBtn.classList.toggle("starred", favoritesSet.has(entry.tool.slug));
+      }
+    }
+    if (activeTool) {
+      const pageStarBtn = $("toolPageStarBtn");
+      if (pageStarBtn) {
+        pageStarBtn.classList.toggle("starred", favoritesSet.has(activeTool.slug));
+      }
+    }
+    updateCategoryCounts();
+    if (currentFilter === "starred") {
+      renderList();
+    }
   }
 
   function updateCategoryCounts() {
     const counts = {
       all: TOOLS.length,
-      starred: getFavorites().length,
+      starred: favoritesSet.size,
       pdf: 0,
       image: 0,
       convert: 0,
@@ -1100,57 +1162,103 @@
       </div>
     `;
 
-    // Star toggle button
-    el.querySelector(".card-star-btn").addEventListener("click", (e) => {
-      e.stopPropagation();
-      toggleFavorite(tool.slug);
-    });
-
-    // Entire card is clickable to launch
-    el.addEventListener("click", () => {
-      navigateToTool(tool);
-    });
-
     return el;
+  }
+
+  function mountToolCards() {
+    const listEl = $("toolList");
+    if (!listEl || toolCardsMounted) return;
+
+    const fragment = document.createDocumentFragment();
+    for (let i = 0; i < TOOLS.length; i++) {
+      const tool = TOOLS[i];
+      const card = createCard(tool);
+      const starBtn = card.querySelector(".card-star-btn");
+      const entry = {
+        tool,
+        card,
+        starBtn,
+        haystack: TOOL_SEARCH_HAYSTACKS.get(tool.slug)
+      };
+      TOOL_CARD_ENTRIES.push(entry);
+      TOOL_CARD_MAP.set(tool.slug, entry);
+      fragment.appendChild(card);
+    }
+
+    listEl.innerHTML = "";
+    listEl.appendChild(fragment);
+
+    listEl.addEventListener("click", (e) => {
+      const starBtn = e.target.closest(".card-star-btn");
+      if (starBtn && listEl.contains(starBtn)) {
+        const card = starBtn.closest(".tool-card");
+        if (card) {
+          e.stopPropagation();
+          toggleFavorite(card.id);
+        }
+        return;
+      }
+
+      const card = e.target.closest(".tool-card");
+      if (card && listEl.contains(card)) {
+        const tool = TOOLS_BY_SLUG.get(card.id);
+        if (tool) navigateToTool(tool);
+      }
+    });
+
+    const empty = $("empty");
+    if (empty) {
+      empty.addEventListener("click", (e) => {
+        if (e.target.closest("#emptyResetBtn")) {
+          const qInput = $("q");
+          const clearBtn = $("searchClear");
+          if (qInput) qInput.value = "";
+          if (clearBtn) clearBtn.hidden = true;
+          currentFilter = "all";
+          syncActiveFilterState("all");
+          renderList();
+        }
+      });
+    }
+
+    toolCardsMounted = true;
   }
 
   function renderList() {
     const listEl = $("toolList");
     if (!listEl) return;
-    listEl.innerHTML = "";
+    if (!toolCardsMounted) mountToolCards();
+
     const q = ($("q") ? $("q").value : "").trim().toLowerCase();
 
     const clearBtn = $("searchClear");
     if (clearBtn) clearBtn.hidden = q.length === 0;
 
-    const favs = getFavorites();
-
-    const filtered = TOOLS.filter((t) => {
+    let visibleCount = 0;
+    for (let i = 0; i < TOOL_CARD_ENTRIES.length; i++) {
+      const entry = TOOL_CARD_ENTRIES[i];
+      const tool = entry.tool;
       let matchFilter = false;
       if (currentFilter === "all") matchFilter = true;
-      else if (currentFilter === "starred") matchFilter = favs.includes(t.slug);
-      else matchFilter = t.type === currentFilter;
+      else if (currentFilter === "starred") matchFilter = favoritesSet.has(tool.slug);
+      else matchFilter = tool.type === currentFilter;
 
-      if (!matchFilter) return false;
-      if (!q) return true;
-
-      const haystack = (t.keyword + " " + t.title + " " + t.description + " " + t.type).toLowerCase();
-      return haystack.includes(q);
-    });
+      const visible = matchFilter && (!q || entry.haystack.includes(q));
+      const shouldHide = !visible;
+      if (entry.card.hidden !== shouldHide) {
+        entry.card.hidden = shouldHide;
+      }
+      if (visible) visibleCount++;
+    }
 
     const badge = $("visibleCountBadge");
     if (badge) {
-      badge.textContent = `Showing ${filtered.length} of ${TOOLS.length} tools`;
+      badge.textContent = `Showing ${visibleCount} of ${TOOLS.length} tools`;
     }
-
-    filtered.forEach((tool, index) => {
-      const card = createCard(tool);
-      listEl.appendChild(card);
-    });
 
     const empty = $("empty");
     if (empty) {
-      if (filtered.length > 0) {
+      if (visibleCount > 0) {
         empty.hidden = true;
         empty.setAttribute("aria-hidden", "true");
         if (empty.hasChildNodes()) empty.innerHTML = "";
@@ -1164,18 +1272,6 @@
             <p>No tool matches your current search or category filter. Try clearing your search.</p>
             <button class="btn btn-secondary" id="emptyResetBtn" type="button">Reset Filters &amp; Search</button>
           `;
-          const resetBtn = empty.querySelector("#emptyResetBtn");
-          if (resetBtn) {
-            resetBtn.addEventListener("click", () => {
-              const qInput = $("q");
-              const clearBtn = $("searchClear");
-              if (qInput) qInput.value = "";
-              if (clearBtn) clearBtn.hidden = true;
-              currentFilter = "all";
-              syncActiveFilterState("all");
-              renderList();
-            });
-          }
         }
       }
     }
@@ -8171,11 +8267,17 @@
   // -------------------------------------------------------------
   function init() {
     initTheme();
+    mountToolCards();
     renderList();
     setupFilters();
     handleRouting();
     window.addEventListener("hashchange", handleRouting);
     window.addEventListener("popstate", handleRouting);
+    window.addEventListener("storage", (e) => {
+      if (e.key === null || e.key === FAVORITES_STORAGE_KEY) {
+        syncFavoritesFromStorage();
+      }
+    });
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").then((reg) => {

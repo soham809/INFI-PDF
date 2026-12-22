@@ -734,6 +734,10 @@ input, textarea, [contenteditable="true"], .file-name, .text-output-box, pre, co
   overflow: hidden;
 }
 
+.tool-card[hidden] {
+  display: none !important;
+}
+
 .tool-card:hover {
   transform: translateY(-2px);
   border-color: rgba(232, 89, 12, 0.35);
