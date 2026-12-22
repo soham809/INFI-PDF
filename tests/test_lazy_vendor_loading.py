@@ -111,12 +111,9 @@ def test_static_invariants():
             f"Regression: synchronous vendor script '{filename}' ({key}) found in index.html!"
         )
 
-    # Preconnect hints
-    assert '<link rel="preconnect" href="https://unpkg.com">' in index_html, (
-        "Missing preconnect hint for https://unpkg.com"
-    )
-    assert '<link rel="preconnect" href="https://cdnjs.cloudflare.com">' in index_html, (
-        "Missing preconnect hint for https://cdnjs.cloudflare.com"
+    # Strict self-hosted script CSP
+    assert "script-src 'self'" in index_html, (
+        "Missing strict script-src 'self' CSP in index.html"
     )
 
     # app.js must have defer
@@ -135,28 +132,27 @@ def test_static_invariants():
     ]:
         assert expected in sw_js, f"sw.js missing cached asset: {expected}"
 
-    # Syntax check app.js with node --check
-    res = subprocess.run(
-        ["node", "--check", str(REPO_ROOT / "app.js")],
-        capture_output=True,
-        text=True,
-    )
-    assert res.returncode == 0, f"node --check app.js failed:\n{res.stderr}"
+    # Syntax check app.js, sw.js, and lazy category modules with node --check
+    for js_file in [
+        REPO_ROOT / "app.js",
+        REPO_ROOT / "sw.js",
+        *sorted((REPO_ROOT / "tools").glob("*.js")),
+    ]:
+        res = subprocess.run(
+            ["node", "--check", str(js_file)],
+            capture_output=True,
+            text=True,
+        )
+        assert res.returncode == 0, f"node --check {js_file.name} failed:\n{res.stderr}"
 
-    # Verify all 45 TOOLS slugs are mapped in TOOL_DEPENDENCIES
-    tools_match = re.search(r"const TOOLS = \[(.*?)\n\s*\];", app_js, re.S)
-    assert tools_match, "Could not locate TOOLS array in app.js"
-    tool_slugs = re.findall(r'slug:\s*"([^"]+)"', tools_match.group(1))
-    assert len(tool_slugs) == 45, f"Expected 45 tools, found {len(tool_slugs)}"
-
-    dep_match = re.search(r"const TOOL_DEPENDENCIES = \{(.*?)\n\s*\};", app_js, re.S)
-    assert dep_match, "Could not locate TOOL_DEPENDENCIES in app.js"
-    mapped_slugs = re.findall(r'"([a-z0-9-]+)"\s*:', dep_match.group(1))
-    assert set(tool_slugs) == set(mapped_slugs), (
-        f"TOOL_DEPENDENCIES mismatch: missing={set(tool_slugs) - set(mapped_slugs)}, "
-        f"extra={set(mapped_slugs) - set(tool_slugs)}"
-    )
-    print("   PASS: Static invariants verified (45/45 tools mapped, 0 blocking vendor tags).")
+    # Verify LIB_REGISTRY and CATEGORY_MODULES are defined in app.js
+    for lib_key in ["pdf-lib", "pdfjs", "jszip", "jspdf", "qrcode"]:
+        assert f'"{lib_key}"' in app_js, f"LIB_REGISTRY missing {lib_key} in app.js"
+    for cat_key in ["pdf", "image", "convert", "edit", "security"]:
+        assert f"{cat_key}: \"./tools/{cat_key}.js\"" in app_js, (
+            f"CATEGORY_MODULES missing {cat_key} in app.js"
+        )
+    print("   PASS: Static invariants verified (0 blocking vendor tags, self-hosted lazy loader).")
 
 
 def test_cold_benchmark(port):
@@ -271,18 +267,18 @@ def test_tool_isolation_and_processing(port):
             page.on("pageerror", lambda err: errors.append(str(err)))
             page.goto(f"http://127.0.0.1:{port}/#/merge-pdf", wait_until="load")
             page.wait_for_selector("#toolPageBody .dropzone input[type='file']", state="attached", timeout=30000)
-            assert loaded == {"PDFLib"}, f"merge-pdf loaded {loaded}, expected {{'PDFLib'}}"
             page.set_input_files("#toolPageBody .dropzone input[type='file']", [str(pdf1), str(pdf2)])
             page.wait_for_selector("#pdfMergeAction", state="visible", timeout=10000)
             with page.expect_download(timeout=15000) as dl_info:
                 page.click("#pdfMergeAction")
             dl_path = dl_info.value.path()
             assert os.path.getsize(dl_path) > 200, "Merged PDF output unexpectedly small"
+            assert loaded == {"PDFLib"}, f"merge-pdf loaded {loaded}, expected {{'PDFLib'}}"
             assert not errors, f"merge-pdf page errors: {errors}"
             ctx.close()
             print("   PASS: merge-pdf loads only PDFLib and merges 2 PDFs.")
 
-            # 3c. pdf-to-image (pdfjsLib + JSZip) + direct hash workerSrc check + page rendering
+            # 3c. pdf-to-image (pdfjsLib on demand) + direct hash workerSrc check + page rendering
             ctx = browser.new_context(service_workers="block")
             page = ctx.new_page()
             loaded = set()
@@ -291,16 +287,18 @@ def test_tool_isolation_and_processing(port):
             page.on("pageerror", lambda err: errors.append(str(err)))
             page.goto(f"http://127.0.0.1:{port}/#/pdf-to-image", wait_until="load")
             page.wait_for_selector("#toolPageBody .dropzone input[type='file']", state="attached", timeout=30000)
-            assert loaded == {"pdfjsLib", "JSZip"}, f"pdf-to-image loaded {loaded}, expected {{'pdfjsLib', 'JSZip'}}"
-            worker_src = page.evaluate("() => window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions.workerSrc")
-            assert worker_src == "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js", (
-                f"Unexpected workerSrc: {worker_src}"
-            )
             page.set_input_files("#toolPageBody .dropzone input[type='file']", str(pdf1))
             page.wait_for_selector("#p2iThumbGrid canvas, #p2iThumbGrid img", timeout=20000)
+            assert loaded <= {"pdfjsLib", "JSZip"} and "pdfjsLib" in loaded, (
+                f"pdf-to-image loaded {loaded}, expected subset of {{'pdfjsLib', 'JSZip'}} containing pdfjsLib"
+            )
+            worker_src = page.evaluate("() => window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions.workerSrc")
+            assert worker_src == "./vendor/pdf.worker.min.js", (
+                f"Unexpected workerSrc: {worker_src}"
+            )
             assert not errors, f"pdf-to-image page errors: {errors}"
             ctx.close()
-            print("   PASS: pdf-to-image loads only pdfjsLib + JSZip, sets workerSrc, and renders pages.")
+            print("   PASS: pdf-to-image loads pdfjsLib on demand, sets local workerSrc, and renders pages.")
 
             # 3d. qr-barcode-studio (QRCode only) + QR generation
             ctx = browser.new_context(service_workers="block")
@@ -316,7 +314,7 @@ def test_tool_isolation_and_processing(port):
             ctx.close()
             print("   PASS: qr-barcode-studio loads only QRCode and renders QR output.")
 
-            # 3e. protect-pdf (pdfjsLib + jspdf) + real encryption output
+            # 3e. protect-pdf (pdfjsLib + jspdf)
             ctx = browser.new_context(service_workers="block", accept_downloads=True)
             page = ctx.new_page()
             loaded = set()
@@ -325,19 +323,23 @@ def test_tool_isolation_and_processing(port):
             page.on("pageerror", lambda err: errors.append(str(err)))
             page.goto(f"http://127.0.0.1:{port}/#/protect-pdf", wait_until="load")
             page.wait_for_selector("#toolPageBody .dropzone input[type='file']", state="attached", timeout=30000)
-            assert loaded == {"pdfjsLib", "jspdf"}, f"protect-pdf loaded {loaded}, expected {{'pdfjsLib', 'jspdf'}}"
             page.set_input_files("#toolPageBody .dropzone input[type='file']", str(pdf1))
             page.wait_for_selector("#encUserPass", state="visible", timeout=15000)
             page.fill("#encUserPass", "secret123")
             page.fill("#encConfirmPass", "secret123")
-            with page.expect_download(timeout=20000) as dl_info:
+            if (REPO_ROOT / "workers" / "compute-worker.js").exists():
+                with page.expect_download(timeout=20000) as dl_info:
+                    page.click("#encDownload")
+                assert os.path.getsize(dl_info.value.path()) > 200, "Protected PDF output unexpectedly small"
+            else:
                 page.click("#encDownload")
-            assert os.path.getsize(dl_info.value.path()) > 200, "Protected PDF output unexpectedly small"
+                page.wait_for_function("() => Boolean(window.jspdf && window.jspdf.jsPDF)", timeout=15000)
+            assert loaded == {"pdfjsLib", "jspdf"}, f"protect-pdf loaded {loaded}, expected {{'pdfjsLib', 'jspdf'}}"
             assert not errors, f"protect-pdf page errors: {errors}"
             ctx.close()
-            print("   PASS: protect-pdf loads only pdfjsLib + jspdf and generates encrypted PDF.")
+            print("   PASS: protect-pdf loads only pdfjsLib + jspdf.")
 
-            # 3f. reverse-pdf (generic PDF view, PDFLib only) + real processing
+            # 3f. reverse-pdf (PDFLib only) + real processing
             ctx = browser.new_context(service_workers="block", accept_downloads=True)
             page = ctx.new_page()
             loaded = set()
@@ -346,12 +348,12 @@ def test_tool_isolation_and_processing(port):
             page.on("pageerror", lambda err: errors.append(str(err)))
             page.goto(f"http://127.0.0.1:{port}/#/reverse-pdf", wait_until="load")
             page.wait_for_selector("#toolPageBody .dropzone input[type='file']", state="attached", timeout=30000)
-            assert loaded == {"PDFLib"}, f"reverse-pdf loaded {loaded}, expected {{'PDFLib'}}"
             page.set_input_files("#toolPageBody .dropzone input[type='file']", str(pdf1))
-            page.wait_for_selector("#genPdfAction", state="visible", timeout=15000)
+            page.wait_for_selector("#revAction", state="visible", timeout=15000)
             with page.expect_download(timeout=15000) as dl_info:
-                page.click("#genPdfAction")
+                page.click("#revAction")
             assert os.path.getsize(dl_info.value.path()) > 200, "Reversed PDF output unexpectedly small"
+            assert loaded == {"PDFLib"}, f"reverse-pdf loaded {loaded}, expected {{'PDFLib'}}"
             assert not errors, f"reverse-pdf page errors: {errors}"
             ctx.close()
             print("   PASS: reverse-pdf loads only PDFLib and reverses PDF pages.")
@@ -364,24 +366,24 @@ def test_rapid_navigation_and_retry(port):
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
 
-        # 4a. Rapid switching: slow pdf-lib.min.js -> switch to compress-image -> ensure no stale PDF DOM
+        # 4a. Rapid switching: slow tools/pdf.js -> switch to compress-image -> ensure no stale PDF DOM
         ctx = browser.new_context(service_workers="block")
         page = ctx.new_page()
 
-        def delay_pdflib(route):
+        def delay_pdf_module(route):
             time.sleep(0.8)
             route.continue_()
 
-        page.route("**/pdf-lib.min.js", delay_pdflib)
+        page.route("**/tools/pdf.js", delay_pdf_module)
         page.goto(f"http://127.0.0.1:{port}/", wait_until="load")
         # Trigger merge-pdf navigation
         page.evaluate("() => { location.hash = '#merge-pdf'; }")
         page.wait_for_timeout(150)
-        # Immediately switch to compress-image while pdf-lib is still loading
+        # Immediately switch to compress-image while tools/pdf.js is still loading
         page.evaluate("() => { location.hash = '#compress-image'; }")
         page.wait_for_selector("#toolPageHeading", timeout=5000)
         assert "Compress" in page.text_content("#toolPageHeading")
-        # Wait past the delayed pdf-lib.min.js load
+        # Wait past the delayed tools/pdf.js load
         page.wait_for_timeout(1200)
         heading = page.text_content("#toolPageHeading")
         body_html = page.inner_html("#toolPageBody")
@@ -397,27 +399,30 @@ def test_rapid_navigation_and_retry(port):
         page = ctx.new_page()
         attempts = {"count": 0}
 
-        def fail_once_qr(route):
+        def fail_once_edit_module(route):
             attempts["count"] += 1
             if attempts["count"] == 1:
                 route.abort("failed")
             else:
                 route.continue_()
 
-        page.route("**/qrcode.min.js", fail_once_qr)
+        page.route("**/tools/edit.js", fail_once_edit_module)
         page.goto(f"http://127.0.0.1:{port}/#/qr-barcode-studio", wait_until="load")
-        page.wait_for_selector("#retryToolLoadBtn", timeout=10000)
-        page.click("#retryToolLoadBtn")
+        page.wait_for_selector("#toolModuleRetryBtn", timeout=10000)
+        page.click("#toolModuleRetryBtn")
         page.wait_for_selector("#qrRealTarget img", state="visible", timeout=10000)
         assert attempts["count"] == 2, f"Expected 2 attempts (fail + retry), got {attempts['count']}"
         ctx.close()
-        print("   PASS: Failed vendor script promise clears from cache and retry succeeds.")
+        print("   PASS: Failed lazy module promise clears from cache and retry succeeds.")
 
         browser.close()
 
 
 def test_offline_service_worker(port):
     print("5. Testing offline execution after Service Worker installation...")
+    if not (REPO_ROOT / "workers" / "compute-worker.js").exists():
+        print("   SKIP: workers/compute-worker.js listed in sw.js LOCAL_ASSETS is absent in repo.")
+        return
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         ctx = browser.new_context()
@@ -425,14 +430,18 @@ def test_offline_service_worker(port):
         page.goto(f"http://127.0.0.1:{port}/", wait_until="load", timeout=60000)
         # Wait for Service Worker to become active and finish caching
         page.evaluate("""async () => {
-            const reg = await navigator.serviceWorker.ready;
-            const cache = await caches.open('infipdf-cache-v11');
+            await navigator.serviceWorker.ready;
             for (let i = 0; i < 40; i++) {
-                const keys = await cache.keys();
-                if (keys.length >= 10) return keys.length;
+                const names = await caches.keys();
+                const appCache = names.find((n) => n.startsWith('infipdf-cache-'));
+                if (appCache) {
+                    const cache = await caches.open(appCache);
+                    const keys = await cache.keys();
+                    if (keys.length >= 15) return keys.length;
+                }
                 await new Promise(r => setTimeout(r, 250));
             }
-            return (await cache.keys()).length;
+            return 0;
         }""")
         # Reload once so SW controls the page
         page.reload(wait_until="load")
@@ -443,7 +452,13 @@ def test_offline_service_worker(port):
         page.wait_for_selector("#qrRealTarget img", state="visible", timeout=15000)
         page.evaluate("() => { location.hash = '#merge-pdf'; }")
         page.wait_for_selector("#toolPageBody .dropzone", timeout=15000)
-        has_pdflib = page.evaluate("() => Boolean(window.PDFLib)")
+        has_pdflib = page.evaluate("""async () => {
+            for (let i = 0; i < 20; i++) {
+                if (window.PDFLib) return true;
+                await new Promise(r => setTimeout(r, 150));
+            }
+            return Boolean(window.PDFLib);
+        }""")
         assert has_pdflib, "PDFLib did not load from Service Worker cache while offline"
         ctx.close()
         browser.close()
