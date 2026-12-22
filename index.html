@@ -12,19 +12,12 @@
 <meta property="og:description" content="Edit, merge, compress, e-sign, and scan PDFs or images offline. 100% private, processed in your browser — files never uploaded. 45+ free tools, no signup.">
 <meta property="og:url" content="https://infi-pdf-arr.pages.dev/">
 <meta name="theme-color" content="#FAF7F2">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://api.fontshare.com; font-src 'self' https://api.fontshare.com https://cdn.fontshare.com data:; img-src 'self' blob: data:; media-src 'self' blob: mediastream:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.json">
 
 <!-- Fonts: Clash Display + Satoshi from Fontshare -->
 <link rel="preconnect" href="https://api.fontshare.com">
 <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
-
-<!-- External Libraries for 100% Client-Side Processing -->
-<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="qrcode.min.js"></script>
-<script src="jspdf.umd.min.js"></script>
-<script src="pdf-encrypt-aes256.js"></script>
 
 <link rel="stylesheet" href="styles.css?v=20261220a">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
@@ -58,15 +51,16 @@
         <circle cx="11" cy="11" r="7"/>
         <path d="M20.5 20.5L16.6 16.6"/>
       </svg>
-      <input id="q" type="search" placeholder="Search 45+ tools... ('/' or Ctrl+K)" autocomplete="off" spellcheck="false">
-      <kbd class="search-kbd" id="searchKbd">/</kbd>
+      <label for="q" class="sr-only">Search 45+ tools</label>
+      <input id="q" type="search" placeholder="Search 45+ tools... ('/' or Ctrl+K)" aria-label="Search 45+ tools" autocomplete="off" spellcheck="false">
+      <kbd class="search-kbd" id="searchKbd" aria-hidden="true">/</kbd>
       <button class="search-clear" id="searchClear" type="button" aria-label="Clear search" hidden>&times;</button>
     </div>
   </div>
 
   <div class="topbar-right">
     <!-- Recent Exports Drawer Button -->
-    <button class="topbar-btn" id="exportsDrawerBtn" type="button" title="View Recent Local Exports">
+    <button class="topbar-btn" id="exportsDrawerBtn" type="button" title="View Recent Local Exports" aria-haspopup="dialog" aria-controls="exportsDrawer">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
         <polyline points="7 10 12 15 17 10"></polyline>
@@ -111,13 +105,13 @@
      ========================================================================= -->
 <div class="app-layout" id="appLayout">
   <!-- Left Navigation Sidebar (240px fixed desktop) -->
-  <aside class="app-sidebar" id="appSidebar">
+  <aside class="app-sidebar" id="appSidebar" aria-label="Workspace Sidebar">
     <div class="sidebar-top">
       <div class="sidebar-section-label">WORKSPACES</div>
-      <nav class="sidebar-nav" id="sidebarNav">
-        <button class="sidebar-nav-item active" data-filter="all">
-          <span class="snav-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+      <nav class="sidebar-nav" id="sidebarNav" aria-label="Tool categories">
+        <button class="sidebar-nav-item active" type="button" data-filter="all">
+          <span class="snav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="3" y="3" width="7" height="7" rx="1.5"/>
               <rect x="14" y="3" width="7" height="7" rx="1.5"/>
               <rect x="3" y="14" width="7" height="7" rx="1.5"/>
@@ -127,18 +121,18 @@
           <span class="snav-label">All Tools</span>
           <span class="snav-count" id="countAll">45</span>
         </button>
-        <button class="sidebar-nav-item" data-filter="starred">
-          <span class="snav-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <button class="sidebar-nav-item" type="button" data-filter="starred">
+          <span class="snav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
             </svg>
           </span>
           <span class="snav-label">Starred / Pinned</span>
           <span class="snav-count" id="countStarred">0</span>
         </button>
-        <button class="sidebar-nav-item" data-filter="pdf">
-          <span class="snav-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <button class="sidebar-nav-item" type="button" data-filter="pdf">
+          <span class="snav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
               <polyline points="14 2 14 8 20 8"/>
               <line x1="16" y1="13" x2="8" y2="13"/>
@@ -148,9 +142,9 @@
           <span class="snav-label">PDF Suite</span>
           <span class="snav-count" id="countPdf">13</span>
         </button>
-        <button class="sidebar-nav-item" data-filter="image">
-          <span class="snav-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <button class="sidebar-nav-item" type="button" data-filter="image">
+          <span class="snav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="3" y="3" width="18" height="18" rx="2"/>
               <circle cx="8.5" cy="8.5" r="1.5"/>
               <path d="M21 15l-5-5L5 21"/>
@@ -159,9 +153,9 @@
           <span class="snav-label">Image Studio</span>
           <span class="snav-count" id="countImage">10</span>
         </button>
-        <button class="sidebar-nav-item" data-filter="convert">
-          <span class="snav-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <button class="sidebar-nav-item" type="button" data-filter="convert">
+          <span class="snav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="23 4 23 10 17 10"/>
               <polyline points="1 20 1 14 7 14"/>
               <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
@@ -170,9 +164,9 @@
           <span class="snav-label">Converters</span>
           <span class="snav-count" id="countConvert">7</span>
         </button>
-        <button class="sidebar-nav-item" data-filter="edit">
-          <span class="snav-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <button class="sidebar-nav-item" type="button" data-filter="edit">
+          <span class="snav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="4" y1="21" x2="4" y2="14"/>
               <line x1="4" y1="10" x2="4" y2="3"/>
               <line x1="12" y1="21" x2="12" y2="12"/>
@@ -187,9 +181,9 @@
           <span class="snav-label">Filters &amp; FX</span>
           <span class="snav-count" id="countEdit">7</span>
         </button>
-        <button class="sidebar-nav-item" data-filter="security">
-          <span class="snav-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <button class="sidebar-nav-item" type="button" data-filter="security">
+          <span class="snav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
               <path d="M9 12l2 2 4-4"/>
             </svg>
@@ -201,9 +195,9 @@
     </div>
 
     <!-- Quick Drop Zone Card at Sidebar Bottom -->
-    <div class="sidebar-drop-card" id="sidebarDropzone" title="Drag & drop or click to preload any file">
-      <div class="sdc-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <div class="sidebar-drop-card" id="sidebarDropzone" role="button" tabindex="0" aria-label="Quick Drop Zone: drop or press Enter to preload a PDF or image" title="Drag & drop or click to preload any file">
+      <div class="sdc-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
         </svg>
       </div>
@@ -211,8 +205,8 @@
         <strong>Quick Drop Zone</strong>
         <span>Drop PDF or Image to launch</span>
       </div>
-      <input type="file" id="sidebarDropInput" accept=".pdf,image/*" style="display:none;">
     </div>
+    <input type="file" id="sidebarDropInput" accept=".pdf,image/*" hidden tabindex="-1" aria-hidden="true">
   </aside>
 
   <!-- Main App Content Region -->
@@ -232,28 +226,28 @@
         <div class="quick-launch-strip">
           <span class="ql-label">Quick Launch:</span>
           <div class="ql-pills">
-            <button class="qa-pill" data-launch="sign-pdf">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M19 3l-8.5 8.5-1.5 4 4-1.5L21.5 5.5a2.12 2.12 0 0 0-3-3l-.5.5z"/><path d="M3 20h7"/></svg>
+            <button class="qa-pill" type="button" data-launch="sign-pdf">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 3l-8.5 8.5-1.5 4 4-1.5L21.5 5.5a2.12 2.12 0 0 0-3-3l-.5.5z"/><path d="M3 20h7"/></svg>
               <span>e-Sign</span>
             </button>
-            <button class="qa-pill" data-launch="scan-to-pdf">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
+            <button class="qa-pill" type="button" data-launch="scan-to-pdf">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
               <span>Scan</span>
             </button>
-            <button class="qa-pill" data-launch="merge-pdf">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v5a3 3 0 0 0 3 3h6"/><path d="M6 20v-5a3 3 0 0 1 3-3"/><path d="M15 12h5"/><polyline points="17 9 20 12 17 15"/></svg>
+            <button class="qa-pill" type="button" data-launch="merge-pdf">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v5a3 3 0 0 0 3 3h6"/><path d="M6 20v-5a3 3 0 0 1 3-3"/><path d="M15 12h5"/><polyline points="17 9 20 12 17 15"/></svg>
               <span>Merge</span>
             </button>
-            <button class="qa-pill" data-launch="compare-pdf">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="8" height="16" rx="1.5"/><rect x="14" y="4" width="8" height="16" rx="1.5"/><line x1="12" y1="3" x2="12" y2="21" stroke-dasharray="2 2"/></svg>
+            <button class="qa-pill" type="button" data-launch="compare-pdf">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="8" height="16" rx="1.5"/><rect x="14" y="4" width="8" height="16" rx="1.5"/><line x1="12" y1="3" x2="12" y2="21" stroke-dasharray="2 2"/></svg>
               <span>Diff</span>
             </button>
-            <button class="qa-pill" data-launch="compress-image">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9V4a2 2 0 0 1 2-2h5"/><path d="M15 2h5a2 2 0 0 1 2 2v5"/><path d="M22 15v5a2 2 0 0 1-2 2h-5"/><path d="M9 22H4a2 2 0 0 1-2-2v-5"/><circle cx="10" cy="10" r="1.5"/></svg>
+            <button class="qa-pill" type="button" data-launch="compress-image">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9V4a2 2 0 0 1 2-2h5"/><path d="M15 2h5a2 2 0 0 1 2 2v5"/><path d="M22 15v5a2 2 0 0 1-2 2h-5"/><path d="M9 22H4a2 2 0 0 1-2-2v-5"/><circle cx="10" cy="10" r="1.5"/></svg>
               <span>Compress</span>
             </button>
-            <button class="qa-pill" data-launch="qr-barcode-studio">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="5" y="5" width="3" height="3" fill="currentColor"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="16" y="5" width="3" height="3" fill="currentColor"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="5" y="16" width="3" height="3" fill="currentColor"/><line x1="14" y1="14" x2="20" y2="14"/><line x1="14" y1="18" x2="20" y2="18"/></svg>
+            <button class="qa-pill" type="button" data-launch="qr-barcode-studio">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="5" y="5" width="3" height="3" fill="currentColor"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="16" y="5" width="3" height="3" fill="currentColor"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="5" y="16" width="3" height="3" fill="currentColor"/><line x1="14" y1="14" x2="20" y2="14"/><line x1="14" y1="18" x2="20" y2="18"/></svg>
               <span>QR Studio</span>
             </button>
           </div>
@@ -351,30 +345,30 @@
     <!-- VIEW 2: DEDICATED 2-PANE STUDIO WORKSPACE -->
     <section id="toolPage" class="page-view" hidden>
       <!-- Studio Navbar -->
-      <nav class="tool-navbar">
+      <nav class="tool-navbar" aria-label="Tool Studio Navigation">
         <div class="tool-navbar-inner">
           <div class="tool-nav-left">
             <button id="toolNavBackHome" class="nav-back-btn" type="button" aria-label="Back to home page">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <line x1="19" y1="12" x2="5" y2="12"></line>
                 <polyline points="12 19 5 12 12 5"></polyline>
               </svg>
               <span>Back</span>
-              <kbd class="nav-esc-kbd">Esc</kbd>
+              <kbd class="nav-esc-kbd" aria-hidden="true">Esc</kbd>
             </button>
 
-            <span class="nav-sep">/</span>
+            <span class="nav-sep" aria-hidden="true">/</span>
             <span class="nav-brand-tag">INFIPDF</span>
-            <span class="nav-sep">/</span>
+            <span class="nav-sep" aria-hidden="true">/</span>
             <span class="kw" id="toolPageKw">TOOL</span>
-            <span class="tool-nav-icon-badge" id="toolPageNavIcon"></span>
+            <span class="tool-nav-icon-badge" id="toolPageNavIcon" aria-hidden="true"></span>
             <h2 class="tool-nav-heading" id="toolPageHeading">Tool Title</h2>
           </div>
 
           <div class="tool-nav-right">
-            <button class="star-btn" id="toolPageStarBtn" type="button" title="Pin tool to favorites">★</button>
+            <button class="star-btn" id="toolPageStarBtn" type="button" title="Pin tool to favorites" aria-label="Pin tool to favorites">★</button>
             <button id="toolNavHomeAlt" class="nav-home-pill" type="button">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <rect x="3" y="3" width="7" height="7"></rect>
                 <rect x="14" y="3" width="7" height="7"></rect>
                 <rect x="14" y="14" width="7" height="7"></rect>
@@ -390,7 +384,7 @@
       <div class="tool-fullscreen-wrap">
         <!-- Pro Tip Banner -->
         <div class="wb-tip-banner" id="toolPageTipBanner">
-          <span class="tip-icon">💡</span>
+          <span class="tip-icon" aria-hidden="true">💡</span>
           <span class="tip-text" id="toolPageTipText">Tip: 100% private in-browser execution. No files are uploaded to any server.</span>
         </div>
 
@@ -417,9 +411,9 @@
      COLLAPSIBLE MOBILE BOTTOM TAB BAR (< 768px)
      ========================================================================= -->
 <nav class="mobile-tab-bar" id="mobileTabBar" aria-label="Mobile Navigation">
-  <button class="tab-btn active" data-filter="all">
-    <span class="tab-icon">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+  <button class="tab-btn active" type="button" data-filter="all">
+    <span class="tab-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <rect x="3" y="3" width="7" height="7" rx="1.5"/>
         <rect x="14" y="3" width="7" height="7" rx="1.5"/>
         <rect x="3" y="14" width="7" height="7" rx="1.5"/>
@@ -428,18 +422,18 @@
     </span>
     <span class="tab-label">All</span>
   </button>
-  <button class="tab-btn" data-filter="pdf">
-    <span class="tab-icon">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+  <button class="tab-btn" type="button" data-filter="pdf">
+    <span class="tab-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
         <polyline points="14 2 14 8 20 8"/>
       </svg>
     </span>
     <span class="tab-label">PDF</span>
   </button>
-  <button class="tab-btn" data-filter="image">
-    <span class="tab-icon">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+  <button class="tab-btn" type="button" data-filter="image">
+    <span class="tab-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <rect x="3" y="3" width="18" height="18" rx="2"/>
         <circle cx="8.5" cy="8.5" r="1.5"/>
         <path d="M21 15l-5-5L5 21"/>
@@ -447,9 +441,9 @@
     </span>
     <span class="tab-label">Images</span>
   </button>
-  <button class="tab-btn" data-filter="convert">
-    <span class="tab-icon">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+  <button class="tab-btn" type="button" data-filter="convert">
+    <span class="tab-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <polyline points="23 4 23 10 17 10"/>
         <polyline points="1 20 1 14 7 14"/>
         <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
@@ -457,9 +451,9 @@
     </span>
     <span class="tab-label">Convert</span>
   </button>
-  <button class="tab-btn" data-filter="starred">
-    <span class="tab-icon">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+  <button class="tab-btn" type="button" data-filter="starred">
+    <span class="tab-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
       </svg>
     </span>
@@ -471,10 +465,10 @@
      RECENT EXPORTS DRAWER (IndexedDB: InfiPDF_Exports)
      ========================================================================= -->
 <div class="drawer-backdrop" id="exportsBackdrop" hidden></div>
-<aside class="exports-drawer" id="exportsDrawer" aria-hidden="true" hidden>
+<aside class="exports-drawer" id="exportsDrawer" role="dialog" aria-modal="true" aria-labelledby="exportsDrawerTitle" tabindex="-1" aria-hidden="true" hidden>
   <div class="drawer-header">
     <div class="drawer-title-group">
-      <h3>Recent Exports</h3>
+      <h3 id="exportsDrawerTitle">Recent Exports</h3>
       <span class="drawer-badge" id="drawerCountBadge">0 files</span>
     </div>
     <button class="drawer-close-btn" id="drawerCloseBtn" type="button" aria-label="Close exports drawer">&times;</button>
@@ -488,8 +482,8 @@
 </aside>
 
 <!-- Floating Back to Top Button -->
-<button class="back-to-top" id="backToTop" aria-label="Back to top" title="Scroll to top" hidden>
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<button class="back-to-top" id="backToTop" type="button" aria-label="Back to top" title="Scroll to top" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <polyline points="18 15 12 9 6 15"></polyline>
   </svg>
 </button>
@@ -497,8 +491,8 @@
 <!-- Global Drag & Drop Overlay -->
 <div class="global-drop-overlay" id="globalDropOverlay" hidden>
   <div class="drop-hint-box">
-    <div class="drop-hint-icon">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <div class="drop-hint-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
         <line x1="12" y1="11" x2="12" y2="17"/>
         <polyline points="9 14 12 11 15 14"/>
@@ -510,8 +504,8 @@
 </div>
 
 <!-- Global Toast Alert (Fixed bottom center) -->
-<div class="wb-toast" id="wbToast" hidden></div>
+<div class="wb-toast" id="wbToast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
 
-<script src="app.js?v=20261220a"></script>
+<script src="app.js?v=20261222a" defer></script>
 </body>
 </html>
