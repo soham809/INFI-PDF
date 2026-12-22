@@ -17,15 +17,19 @@
      orange accent so white icon/label text stays readable. */
   --inverse-bg: #14120E;
   --inverse-fg: #FFFFFF;
-  --muted: #8E8271;
+  --muted: #6B6052;
   --line: rgba(20, 18, 14, 0.08);
   --line-strong: rgba(20, 18, 14, 0.16);
   --orange: #E8590C;
   --orange-hover: #D04E07;
   --orange-light: #FF9442;
+  --accent-text: #B84006;
+  --accent-text-hover: #9A3405;
+  --success-bg: rgba(34, 197, 94, 0.15);
+  --success-text: #166534;
   --amber-bg: #FFF2DC;
   --amber-border: #FFE2B8;
-  --grad: linear-gradient(96deg, #E8590C 0%, #F57C00 100%);
+  --grad: linear-gradient(96deg, #B84006 0%, #C2410C 100%);
   --ring: conic-gradient(from 0deg, #FEDA75, #FA7E1E, #D62976, #962FBF, #4F5BD5, #FEDA75);
   --disp: "Clash Display", "Satoshi", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --sans: "Satoshi", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -48,15 +52,19 @@
   --ink: #F3F4F6;
   --ink2: #C7CBD6;
   /* In dark mode --ink is near-white, so an ink-filled button with white text
-     would be invisible. Use the orange accent for inverted controls instead. */
+     would be invisible. Use the orange accent with dark ink for inverted controls instead. */
   --inverse-bg: #FF6A1A;
-  --inverse-fg: #FFFFFF;
-  --muted: #828A9E;
+  --inverse-fg: #0C0E12;
+  --muted: #949CB0;
   --line: rgba(255, 255, 255, 0.09);
   --line-strong: rgba(255, 255, 255, 0.18);
   --orange: #FF6A1A;
-  --orange-hover: #E8590C;
+  --orange-hover: #FF8542;
   --orange-light: #FFA066;
+  --accent-text: #FF6A1A;
+  --accent-text-hover: #FF8542;
+  --success-bg: rgba(34, 197, 94, 0.15);
+  --success-text: #4ADE80;
   --amber-bg: rgba(232, 89, 12, 0.18);
   --amber-border: rgba(232, 89, 12, 0.38);
   
@@ -230,13 +238,13 @@ input, textarea, [contenteditable="true"], .file-name, .text-output-box, pre, co
   border-radius: 999px;
   font-size: 10px;
   font-weight: 800;
-  color: #16A34A;
+  color: var(--success-text);
   letter-spacing: 0.04em;
 }
 
 [data-theme="dark"] .engine-badge {
   background: rgba(34, 197, 94, 0.16);
-  color: #4ADE80;
+  color: var(--success-text);
 }
 
 .engine-dot {
@@ -386,8 +394,8 @@ input, textarea, [contenteditable="true"], .file-name, .text-output-box, pre, co
 }
 
 .topbar-btn.pwa-btn:hover {
-  background: var(--orange);
-  border-color: var(--orange);
+  background: var(--accent-text);
+  border-color: var(--accent-text);
 }
 
 [data-theme="dark"] .topbar-btn.pwa-btn:hover {
@@ -410,8 +418,8 @@ input, textarea, [contenteditable="true"], .file-name, .text-output-box, pre, co
 }
 
 .exports-badge {
-  background: var(--orange);
-  color: #fff;
+  background: var(--accent-text);
+  color: var(--inverse-fg);
   font-size: 10px;
   font-weight: 800;
   padding: 1px 6px;
@@ -495,7 +503,7 @@ input, textarea, [contenteditable="true"], .file-name, .text-output-box, pre, co
 .sidebar-nav-item.active {
   background: var(--amber-bg);
   border-color: var(--amber-border);
-  color: var(--orange);
+  color: var(--accent-text);
   font-weight: 700;
 }
 
@@ -532,8 +540,8 @@ input, textarea, [contenteditable="true"], .file-name, .text-output-box, pre, co
 }
 
 .sidebar-nav-item.active .snav-count {
-  background: #FFF;
-  color: var(--orange);
+  background: var(--surface);
+  color: var(--accent-text);
 }
 
 /* Quick Drop Zone Card at Sidebar Bottom */
@@ -776,7 +784,7 @@ input, textarea, [contenteditable="true"], .file-name, .text-output-box, pre, co
 }
 
 /* Tinted Category Badges */
-.badge-pdf { background: rgba(232, 89, 12, 0.12); border-color: rgba(232, 89, 12, 0.26); color: var(--orange); }
+.badge-pdf { background: rgba(232, 89, 12, 0.12); border-color: rgba(232, 89, 12, 0.26); color: var(--accent-text); }
 .badge-image { background: rgba(147, 51, 234, 0.12); border-color: rgba(147, 51, 234, 0.26); color: #9333EA; }
 .badge-convert { background: rgba(14, 165, 233, 0.12); border-color: rgba(14, 165, 233, 0.26); color: #0EA5E9; }
 .badge-edit { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.26); color: #D97706; }
@@ -819,14 +827,14 @@ input, textarea, [contenteditable="true"], .file-name, .text-output-box, pre, co
 
 .card-star-btn:hover {
   border-color: #F5A12E;
-  color: var(--orange);
+  color: var(--accent-text);
   transform: scale(1.1);
 }
 
 .card-star-btn.starred {
   background: var(--amber-bg);
   border-color: #F5A12E;
-  color: var(--orange);
+  color: var(--accent-text);
 }
 
 .card-title {
@@ -850,7 +858,7 @@ input, textarea, [contenteditable="true"], .file-name, .text-output-box, pre, co
 
 .card-desc mark {
   background: transparent;
-  color: var(--orange);
+  color: var(--accent-text);
   font-weight: 700;
 }
 
@@ -886,13 +894,13 @@ input, textarea, [contenteditable="true"], .file-name, .text-output-box, pre, co
 }
 
 .card-badge.new {
-  background: rgba(34, 197, 94, 0.15);
-  color: #16A34A;
+  background: var(--success-bg);
+  color: var(--success-text);
 }
 
 .card-badge.pro {
   background: var(--amber-bg);
-  color: var(--orange);
+  color: var(--accent-text);
 }
 
 /* Empty State */
@@ -969,7 +977,7 @@ input, textarea, [contenteditable="true"], .file-name, .text-output-box, pre, co
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--orange);
+  color: var(--accent-text);
   margin-bottom: 10px;
 }
 
@@ -989,7 +997,7 @@ input, textarea, [contenteditable="true"], .file-name, .text-output-box, pre, co
 }
 
 .home-dir-col a:hover {
-  color: var(--orange);
+  color: var(--accent-text);
   text-decoration: underline;
 }
 
@@ -1091,7 +1099,7 @@ input, textarea, [contenteditable="true"], .file-name, .text-output-box, pre, co
   font-family: var(--disp);
   font-size: 11px;
   font-weight: 700;
-  color: var(--orange);
+  color: var(--accent-text);
   background: var(--amber-bg);
   padding: 2px 7px;
   border-radius: 6px;
@@ -1395,7 +1403,7 @@ input, textarea, [contenteditable="true"], .file-name, .text-output-box, pre, co
   font-family: var(--disp);
   font-weight: 700;
   font-size: 12px;
-  color: var(--orange);
+  color: var(--accent-text);
   background: var(--amber-bg);
   width: 24px;
   height: 24px;
@@ -1492,7 +1500,7 @@ input, textarea, [contenteditable="true"], .file-name, .text-output-box, pre, co
 }
 
 .control-field .label-val {
-  color: var(--orange);
+  color: var(--accent-text);
   font-weight: 800;
 }
 
@@ -1610,7 +1618,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
 }
 
 .btn-primary:hover {
-  background: var(--orange);
+  background: var(--accent-text);
   box-shadow: 0 6px 18px -4px rgba(232, 89, 12, 0.45);
   transform: translateY(-1px);
 }
@@ -1792,7 +1800,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
 .drawer-badge {
   font-size: 11px;
   font-weight: 700;
-  color: var(--orange);
+  color: var(--accent-text);
   background: var(--amber-bg);
   padding: 2px 8px;
   border-radius: 999px;
@@ -1853,7 +1861,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
   height: 32px;
   border-radius: 8px;
   background: var(--amber-bg);
-  color: var(--orange);
+  color: var(--accent-text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1966,7 +1974,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
 }
 
 .tab-btn.active {
-  color: var(--orange);
+  color: var(--accent-text);
 }
 
 .tab-icon {
@@ -2252,7 +2260,7 @@ input[type="checkbox"]:hover:not(:checked) {
 
 .pos-btn:hover {
   border-color: var(--orange);
-  color: var(--orange);
+  color: var(--accent-text);
 }
 
 .pos-btn.active {
@@ -2625,7 +2633,7 @@ input[type="checkbox"]:hover:not(:checked) {
 [data-theme="dark"] .pill.active {
   background: var(--orange);
   border-color: var(--orange);
-  color: #fff;
+  color: var(--inverse-fg);
 }
 
 /* ── PDF Diff Page Navigator ─────────────────────────────────────────── */
@@ -2802,7 +2810,7 @@ input[type="checkbox"]:hover:not(:checked) {
 [data-theme="dark"] .filter-preset-pill.active {
   background: var(--orange);
   border-color: var(--orange);
-  color: #fff;
+  color: var(--inverse-fg);
 }
 
 .filter-sliders-grid {

@@ -1660,7 +1660,7 @@
           <div id="sigPdfViewerWrap" style="display:none;margin-top:14px;">
             <div style="position:relative;display:inline-block;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;max-width:100%;" id="pdfCanvasContainer">
               <canvas id="sigPdfCanvas" style="display:block;max-width:100%;cursor:crosshair;"></canvas>
-              <div id="sigStampMarker" style="position:absolute;border:2px dashed var(--orange);background:rgba(232,89,12,0.15);pointer-events:none;display:none;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--orange);">
+              <div id="sigStampMarker" style="position:absolute;border:2px dashed var(--orange);background:rgba(232,89,12,0.15);pointer-events:none;display:none;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--accent-text);">
                 Signature
               </div>
             </div>
@@ -2192,7 +2192,7 @@
         <h4>Upload Documents to Compare</h4>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
           <div>
-            <span style="font-size:12px;font-weight:800;color:var(--orange);">Document A (Original):</span>
+            <span style="font-size:12px;font-weight:800;color:var(--accent-text);">Document A (Original):</span>
             <div id="dropzoneA" style="margin-top:6px;"></div>
           </div>
           <div>
@@ -3056,7 +3056,7 @@
         </div>
         <div class="compare-card">
           <span>Target Optimization</span>
-          <b style="color:var(--orange);">Compressed Web PDF</b>
+          <b style="color:var(--accent-text);">Compressed Web PDF</b>
           <span style="font-size:11px;">Optimized streams</span>
         </div>
       </div>
@@ -3594,7 +3594,7 @@
         </div>
         <div style="background:var(--surface-warm);padding:12px;border-radius:12px;border:1px solid var(--line);">
           <span style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;">Compressed</span>
-          <div style="font-size:16px;font-weight:900;color:var(--orange);margin-top:4px;" id="compNewSize">Calculating...</div>
+          <div style="font-size:16px;font-weight:900;color:var(--accent-text);margin-top:4px;" id="compNewSize">Calculating...</div>
           <div style="font-size:12px;color:var(--muted);" id="compNewDim">0 × 0 px</div>
         </div>
       </div>
@@ -4417,7 +4417,7 @@
     wmSec.style.display = "none";
     wmSec.innerHTML = `
       <h4>Watermark Customizer</h4>
-      <p id="wmFileNotice" style="font-size:12.5px;color:var(--orange);font-weight:700;margin-bottom:12px;"></p>
+      <p id="wmFileNotice" style="font-size:12.5px;color:var(--accent-text);font-weight:700;margin-bottom:12px;"></p>
       
       <div style="display:flex;gap:8px;margin-bottom:14px;">
         <button type="button" class="pill active" id="wmTypeTextBtn">🔤 Text Watermark</button>
@@ -4825,7 +4825,7 @@
         <h4>Invert PDF Colors (Dark Mode &amp; High Contrast)</h4>
         <div id="invertDropzone"></div>
         <div id="invertOptions" style="display:none;margin-top:14px;">
-          <p id="invertFileInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:12px;"></p>
+          <p id="invertFileInfo" style="font-size:13px;color:var(--accent-text);font-weight:700;margin-bottom:12px;"></p>
           <div class="control-grid">
             <div class="control-field">
               <label>Invert Mode</label>
@@ -4985,7 +4985,7 @@
         <h4>N-Up Multi-Page Sheet Layout</h4>
         <div id="nupDropzone"></div>
         <div id="nupOptions" style="display:none;margin-top:14px;">
-          <p id="nupFileInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:12px;"></p>
+          <p id="nupFileInfo" style="font-size:13px;color:var(--accent-text);font-weight:700;margin-bottom:12px;"></p>
           <span style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:6px;">Select Pages per Sheet:</span>
           <div class="nup-grid-selector" id="nupSelector">
             <div class="nup-pill active" data-n="2">2 Pages / Sheet<br><span style="font-size:11px;font-weight:500;opacity:0.8;">Side-by-side</span></div>
@@ -5152,7 +5152,7 @@
         <h4>Headers &amp; Footers Studio</h4>
         <div id="hfDropzone"></div>
         <div id="hfOptions" style="display:none;margin-top:14px;">
-          <p id="hfFileInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:12px;"></p>
+          <p id="hfFileInfo" style="font-size:13px;color:var(--accent-text);font-weight:700;margin-bottom:12px;"></p>
           <div class="control-grid">
             <div class="control-field">
               <label>Header Text (Top)</label>
@@ -5297,7 +5297,7 @@
         <h4>Add Margins &amp; Breathing Padding to PDF</h4>
         <div id="padDropzone"></div>
         <div id="padOptions" style="display:none;margin-top:14px;">
-          <p id="padFileInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:12px;"></p>
+          <p id="padFileInfo" style="font-size:13px;color:var(--accent-text);font-weight:700;margin-bottom:12px;"></p>
           <div class="control-grid">
             <div class="control-field">
               <label>Margin Preset</label>
@@ -5401,7 +5401,7 @@
         <div id="extDropzone"></div>
         <div id="extResults" style="display:none;margin-top:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <p id="extInfo" style="font-size:13px;color:var(--orange);font-weight:700;"></p>
+            <p id="extInfo" style="font-size:13px;color:var(--accent-text);font-weight:700;"></p>
             <button class="btn btn-primary" id="extZipBtn" type="button" style="font-size:12px;padding:6px 14px;">Download All as ZIP (0) ⚡</button>
           </div>
           <div class="extract-gallery" id="extGallery"></div>
@@ -5525,7 +5525,7 @@
         <h4>Pro Image Filters &amp; Studio Adjustments</h4>
         <div id="fltDropzone"></div>
         <div id="fltOptions" style="display:none;margin-top:14px;">
-          <p id="fltFileInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:8px;"></p>
+          <p id="fltFileInfo" style="font-size:13px;color:var(--accent-text);font-weight:700;margin-bottom:8px;"></p>
           <span style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:6px;">Instant Look Presets:</span>
           <div class="filter-preset-pills" id="fltPresets">
             <button type="button" class="filter-preset-pill active" data-preset="reset">🔄 Default / Reset</button>
@@ -5720,7 +5720,7 @@
         <h4>Add Text, Meme &amp; Captions</h4>
         <div id="memeDropzone"></div>
         <div id="memeOptions" style="display:none;margin-top:14px;">
-          <p id="memeFileInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:12px;"></p>
+          <p id="memeFileInfo" style="font-size:13px;color:var(--accent-text);font-weight:700;margin-bottom:12px;"></p>
           <div class="control-grid">
             <div class="control-field">
               <label>Top Text (Meme Header)</label>
@@ -5859,7 +5859,7 @@
         <div id="colDropzone"></div>
         <div id="colOptions" style="display:none;margin-top:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <p id="colCountInfo" style="font-size:13px;color:var(--orange);font-weight:700;"></p>
+            <p id="colCountInfo" style="font-size:13px;color:var(--accent-text);font-weight:700;"></p>
             <span style="font-size:12px;color:var(--muted);">Select layout below or reorder photos</span>
           </div>
 
@@ -6124,7 +6124,7 @@
         <h4>B&amp;W, Vintage Sepia &amp; Duotone Studio</h4>
         <div id="bwDropzone"></div>
         <div id="bwOptions" style="display:none;margin-top:14px;">
-          <p id="bwFileInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:8px;"></p>
+          <p id="bwFileInfo" style="font-size:13px;color:var(--accent-text);font-weight:700;margin-bottom:8px;"></p>
           <div class="filter-preset-pills" id="bwModes">
             <button type="button" class="filter-preset-pill active" data-mode="noir">🖤 Monochrome Noir</button>
             <button type="button" class="filter-preset-pill" data-mode="sepia">☕ 1890s Vintage Sepia</button>
@@ -6298,7 +6298,7 @@
         <h4>Film Grain &amp; Analog Texture Studio</h4>
         <div id="grainDropzone"></div>
         <div id="grainOptions" style="display:none;margin-top:14px;">
-          <p id="grainFileInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:8px;"></p>
+          <p id="grainFileInfo" style="font-size:13px;color:var(--accent-text);font-weight:700;margin-bottom:8px;"></p>
           <div class="control-grid">
             <div class="control-field">
               <label>Film Stock Emulation</label>
@@ -6425,7 +6425,7 @@
         <h4>Protect &amp; Encrypt PDF with Password</h4>
         <div id="encDropzone"></div>
         <div id="encOptions" style="display:none;margin-top:14px;">
-          <p id="encFileInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:12px;"></p>
+          <p id="encFileInfo" style="font-size:13px;color:var(--accent-text);font-weight:700;margin-bottom:12px;"></p>
           <div class="control-grid">
             <div class="control-field">
               <label>User / Open Password <span style="color:#D32F2F;">*</span></label>
@@ -6587,7 +6587,7 @@
               <span style="font-size:24px;">🔒</span>
               <div>
                 <h5 id="unlockFileName" style="font-size:15px;font-weight:700;color:var(--ink);margin:0;">document.pdf</h5>
-                <span id="unlockStatusBadge" style="font-size:12px;color:var(--orange);font-weight:700;">Password Protected Document</span>
+                <span id="unlockStatusBadge" style="font-size:12px;color:var(--accent-text);font-weight:700;">Password Protected Document</span>
               </div>
             </div>
 
@@ -6800,7 +6800,7 @@
             <div class="progress-bar-wrap" id="grayProgressWrap" style="display:none;margin-top:14px;">
               <div class="progress-bar-fill" id="grayProgressFill"></div>
             </div>
-            <p id="grayStatusText" style="font-size:12px;color:var(--orange);font-weight:700;margin-top:6px;"></p>
+            <p id="grayStatusText" style="font-size:12px;color:var(--accent-text);font-weight:700;margin-top:6px;"></p>
           </div>
         </div>
       </div>
@@ -6957,7 +6957,7 @@
             <div class="progress-bar-wrap" id="bprProgressWrap" style="display:none;margin-top:14px;">
               <div class="progress-bar-fill" id="bprProgressFill"></div>
             </div>
-            <p id="bprStatusText" style="font-size:12px;color:var(--orange);font-weight:700;margin-top:6px;"></p>
+            <p id="bprStatusText" style="font-size:12px;color:var(--accent-text);font-weight:700;margin-top:6px;"></p>
           </div>
         </div>
       </div>
@@ -7831,7 +7831,7 @@
 
       wrap.querySelector("#dpiPrintCalculations").innerHTML = `
         <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:6px;">Physical Print Dimensions @ ${targetDpi} DPI:</div>
-        <div style="font-size:16px;font-family:var(--disp);font-weight:700;color:var(--orange);">
+        <div style="font-size:16px;font-family:var(--disp);font-weight:700;color:var(--accent-text);">
           ${inchesW}" × ${inchesH}" &nbsp;·&nbsp; ${cmW} × ${cmH} cm
         </div>
         <div style="font-size:12px;color:var(--muted);margin-top:4px;">Pixel Dimensions: ${w} × ${h} px</div>
@@ -7967,7 +7967,7 @@
       sec.style.display = "none";
       sec.innerHTML = `
         <h4>${esc(tool.title)}</h4>
-        <p id="genPdfInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:12px;"></p>
+        <p id="genPdfInfo" style="font-size:13px;color:var(--accent-text);font-weight:700;margin-bottom:12px;"></p>
         <p style="font-size:14px;color:var(--ink2);line-height:1.5;">${rich(tool.description)}</p>
       `;
 

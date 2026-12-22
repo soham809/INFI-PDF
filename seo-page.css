@@ -27,7 +27,7 @@
 }
 
 .seo-breadcrumb a:hover {
-  color: var(--orange);
+  color: var(--accent-text);
 }
 
 .seo-breadcrumb .sep {
@@ -75,7 +75,7 @@
   border-radius: 999px;
   background: var(--amber-bg);
   border: 1px solid var(--amber-border);
-  color: var(--orange);
+  color: var(--accent-text);
 }
 
 .seo-hero-card h1 {
@@ -146,7 +146,7 @@
 
 .seo-secondary-btn:hover {
   border-color: var(--orange);
-  color: var(--orange);
+  color: var(--accent-text);
 }
 
 .seo-trust-row {
@@ -319,7 +319,7 @@
 }
 
 .seo-footer a:hover {
-  color: var(--orange);
+  color: var(--accent-text);
 }
 
 @media (max-width: 640px) {
