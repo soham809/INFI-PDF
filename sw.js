@@ -1,5 +1,5 @@
 // INFIPDF Offline Service Worker
-const CACHE_NAME = "infipdf-cache-v13";
+const CACHE_NAME = "infipdf-cache-v14";
 
 const LOCAL_ASSETS = [
   "./",
@@ -13,6 +13,7 @@ const LOCAL_ASSETS = [
   "./manifest.json",
   "./qrcode.min.js",
   "./jspdf.umd.min.js",
+  "./pdf-encrypt-aes256.js",
   "./vendor/pdf-lib.min.js",
   "./vendor/pdf.min.js",
   "./vendor/pdf.worker.min.js",

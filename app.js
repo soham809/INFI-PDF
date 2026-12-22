@@ -135,6 +135,10 @@
       src: "./jspdf.umd.min.js",
       check: () => Boolean(window.jspdf && window.jspdf.jsPDF)
     },
+    "pdf-encrypt-aes256": {
+      src: "./pdf-encrypt-aes256.js",
+      check: () => Boolean(window.PDFEncryptAES256)
+    },
     "qrcode": {
       src: "./qrcode.min.js",
       check: () => Boolean(window.QRCode)
