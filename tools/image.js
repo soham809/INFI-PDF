@@ -120,7 +120,7 @@
         </div>
         <div style="background:var(--surface-warm);padding:12px;border-radius:12px;border:1px solid var(--line);">
           <span style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;">Compressed</span>
-          <div style="font-size:16px;font-weight:900;color:var(--orange);margin-top:4px;" id="compNewSize">Calculating...</div>
+          <div style="font-size:16px;font-weight:900;color:var(--accent-text);margin-top:4px;" id="compNewSize">Calculating...</div>
           <div style="font-size:12px;color:var(--muted);" id="compNewDim">0 × 0 px</div>
         </div>
       </div>
@@ -495,7 +495,7 @@
         <h4>Add Text, Meme &amp; Captions</h4>
         <div id="memeDropzone"></div>
         <div id="memeOptions" style="display:none;margin-top:14px;">
-          <p id="memeFileInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:12px;"></p>
+          <p id="memeFileInfo" style="font-size:13px;color:var(--accent-text);font-weight:700;margin-bottom:12px;"></p>
           <div class="control-grid">
             <div class="control-field">
               <label for="memeTop">Top Text (Meme Header)</label>
@@ -644,7 +644,7 @@
         <div id="colDropzone"></div>
         <div id="colOptions" style="display:none;margin-top:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <p id="colCountInfo" style="font-size:13px;color:var(--orange);font-weight:700;"></p>
+            <p id="colCountInfo" style="font-size:13px;color:var(--accent-text);font-weight:700;"></p>
             <span style="font-size:12px;color:var(--muted);">Select layout below or reorder photos</span>
           </div>
 
@@ -1113,7 +1113,7 @@
 
       wrap.querySelector("#dpiPrintCalculations").innerHTML = `
         <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:6px;">Physical Print Dimensions @ ${targetDpi} DPI:</div>
-        <div style="font-size:16px;font-family:var(--disp);font-weight:700;color:var(--orange);">
+        <div style="font-size:16px;font-family:var(--disp);font-weight:700;color:var(--accent-text);">
           ${inchesW}" × ${inchesH}" &nbsp;·&nbsp; ${cmW} × ${cmH} cm
         </div>
         <div style="font-size:12px;color:var(--muted);margin-top:4px;">Pixel Dimensions: ${w} × ${h} px</div>

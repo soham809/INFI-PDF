@@ -1264,7 +1264,7 @@
         <div id="extDropzone"></div>
         <div id="extResults" style="display:none;margin-top:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <p id="extInfo" style="font-size:13px;color:var(--orange);font-weight:700;"></p>
+            <p id="extInfo" style="font-size:13px;color:var(--accent-text);font-weight:700;"></p>
             <button class="btn btn-primary" id="extZipBtn" type="button" style="font-size:12px;padding:6px 14px;">Download All as ZIP (0) ⚡</button>
           </div>
           <div class="extract-gallery" id="extGallery"></div>

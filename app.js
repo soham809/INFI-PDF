@@ -2248,7 +2248,7 @@
       sec.style.display = "none";
       sec.innerHTML = `
         <h4>${esc(tool.title)}</h4>
-        <p id="genPdfInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:12px;"></p>
+        <p id="genPdfInfo" style="font-size:13px;color:var(--accent-text);font-weight:700;margin-bottom:12px;"></p>
         <p style="font-size:14px;color:var(--ink2);line-height:1.5;">${rich(tool.description)}</p>
       `;
 

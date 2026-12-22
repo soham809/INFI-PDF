@@ -114,7 +114,7 @@
           <div id="sigPdfViewerWrap" style="display:none;margin-top:14px;">
             <div style="position:relative;display:inline-block;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;max-width:100%;" id="pdfCanvasContainer">
               <canvas id="sigPdfCanvas" style="display:block;max-width:100%;cursor:crosshair;" aria-label="PDF page preview; click to position signature"></canvas>
-              <div id="sigStampMarker" style="position:absolute;border:2px dashed var(--orange);background:rgba(232,89,12,0.15);pointer-events:none;display:none;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--orange);">
+              <div id="sigStampMarker" style="position:absolute;border:2px dashed var(--orange);background:rgba(232,89,12,0.15);pointer-events:none;display:none;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--accent-text);">
                 Signature
               </div>
             </div>
@@ -532,7 +532,7 @@
     wmSec.style.display = "none";
     wmSec.innerHTML = `
       <h4>Watermark Customizer</h4>
-      <p id="wmFileNotice" style="font-size:12.5px;color:var(--orange);font-weight:700;margin-bottom:12px;"></p>
+      <p id="wmFileNotice" style="font-size:12.5px;color:var(--accent-text);font-weight:700;margin-bottom:12px;"></p>
 
       <div style="display:flex;gap:8px;margin-bottom:14px;">
         <button type="button" class="pill active" id="wmTypeTextBtn" aria-pressed="true">🔤 Text Watermark</button>
@@ -1154,7 +1154,7 @@
         </div>
         <div id="encDropzone" style="margin-top:12px;"></div>
         <div id="encOptions" style="display:none;margin-top:14px;">
-          <p id="encFileInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:12px;"></p>
+          <p id="encFileInfo" style="font-size:13px;color:var(--accent-text);font-weight:700;margin-bottom:12px;"></p>
           <div class="control-grid">
             <div class="control-field">
               <label for="encUserPass">User / Open Password <span aria-hidden="true" style="color:var(--status-danger, #B91C1C);">*</span></label>
@@ -1393,7 +1393,7 @@
               <span style="font-size:24px;" aria-hidden="true">🔒</span>
               <div>
                 <h5 id="unlockFileName" style="font-size:15px;font-weight:700;color:var(--ink);margin:0;">document.pdf</h5>
-                <span id="unlockStatusBadge" style="font-size:12px;color:var(--orange);font-weight:700;">Password Protected Document</span>
+                <span id="unlockStatusBadge" style="font-size:12px;color:var(--accent-text);font-weight:700;">Password Protected Document</span>
               </div>
             </div>
 
@@ -1952,7 +1952,7 @@
     sec.style.display = "none";
     sec.innerHTML = `
       <h4>${esc(tool ? tool.title : "Flatten PDF Forms & Layers")}</h4>
-      <p id="flatPdfInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:10px;"></p>
+      <p id="flatPdfInfo" style="font-size:13px;color:var(--accent-text);font-weight:700;margin-bottom:10px;"></p>
       <p style="font-size:14px;color:var(--ink2);line-height:1.5;">
         ${rich(tool ? tool.description : "Merge fillable form fields and annotations permanently into page content.")}
       </p>

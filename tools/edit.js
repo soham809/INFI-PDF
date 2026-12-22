@@ -119,7 +119,7 @@
         <h4>Stamp QR Code onto a PDF Document (Optional)</h4>
         <div id="qrPdfDropzone"></div>
         <div id="qrPdfControls" style="display:none;margin-top:12px;">
-          <p id="qrPdfInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:10px;"></p>
+          <p id="qrPdfInfo" style="font-size:13px;color:var(--accent-text);font-weight:700;margin-bottom:10px;"></p>
           <div class="control-grid">
             <div class="control-field">
               <label for="qrPdfPage">Target Page</label>
@@ -357,7 +357,7 @@
         <h4>Pro Image Filters &amp; Studio Adjustments</h4>
         <div id="fltDropzone"></div>
         <div id="fltOptions" style="display:none;margin-top:14px;">
-          <p id="fltFileInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:8px;"></p>
+          <p id="fltFileInfo" style="font-size:13px;color:var(--accent-text);font-weight:700;margin-bottom:8px;"></p>
           <span style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:6px;">Instant Look Presets:</span>
           <div class="filter-preset-pills" id="fltPresets">
             <button type="button" class="filter-preset-pill active" data-preset="reset" aria-pressed="true">🔄 Default / Reset</button>
@@ -784,7 +784,7 @@
         <h4>B&amp;W, Vintage Sepia &amp; Duotone Studio</h4>
         <div id="bwDropzone"></div>
         <div id="bwOptions" style="display:none;margin-top:14px;">
-          <p id="bwFileInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:8px;"></p>
+          <p id="bwFileInfo" style="font-size:13px;color:var(--accent-text);font-weight:700;margin-bottom:8px;"></p>
           <div class="filter-preset-pills" id="bwModes">
             <button type="button" class="filter-preset-pill active" data-mode="noir" aria-pressed="true">🖤 Monochrome Noir</button>
             <button type="button" class="filter-preset-pill" data-mode="sepia" aria-pressed="false">☕ 1890s Vintage Sepia</button>
@@ -1141,7 +1141,7 @@
         <h4>Film Grain &amp; Analog Texture Studio</h4>
         <div id="grainDropzone"></div>
         <div id="grainOptions" style="display:none;margin-top:14px;">
-          <p id="grainFileInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:8px;"></p>
+          <p id="grainFileInfo" style="font-size:13px;color:var(--accent-text);font-weight:700;margin-bottom:8px;"></p>
           <div class="control-grid">
             <div class="control-field">
               <label for="grainType">Film Stock Emulation</label>

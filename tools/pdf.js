@@ -182,7 +182,7 @@
         <h4>Upload Documents to Compare</h4>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;">
           <div>
-            <span style="font-size:12px;font-weight:800;color:var(--orange);">Document A (Original):</span>
+            <span style="font-size:12px;font-weight:800;color:var(--accent-text);">Document A (Original):</span>
             <p id="diffFileAName" style="font-size:12px;color:var(--muted);margin:4px 0 0;"></p>
             <div id="dropzoneA" style="margin-top:6px;"></div>
           </div>
@@ -621,7 +621,7 @@
     splitSec.style.display = "none";
     splitSec.innerHTML = `
       <h4>PDF Split Options (<span id="splitPageCount">0</span> Total Pages)</h4>
-      <p id="splitFileNotice" style="font-size:12.5px;color:var(--orange);font-weight:700;margin-bottom:10px;"></p>
+      <p id="splitFileNotice" style="font-size:12.5px;color:var(--accent-text);font-weight:700;margin-bottom:10px;"></p>
       <div class="control-grid">
         <div class="control-field">
           <label for="splitMode">Extraction Mode</label>
@@ -1034,7 +1034,7 @@
         </div>
         <div class="compare-card">
           <span>Target Optimization</span>
-          <b style="color:var(--orange);">Compressed Web PDF</b>
+          <b style="color:var(--accent-text);">Compressed Web PDF</b>
           <span style="font-size:11px;">Optimized streams</span>
         </div>
       </div>
@@ -1175,7 +1175,7 @@
     sec.style.display = "none";
     sec.innerHTML = `
       <h4>Page Numbering Settings</h4>
-      <p id="pnFileInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:12px;"></p>
+      <p id="pnFileInfo" style="font-size:13px;color:var(--accent-text);font-weight:700;margin-bottom:12px;"></p>
       <div class="control-grid">
         <div class="control-field">
           <label for="pnPos">Position</label>
@@ -1335,7 +1335,7 @@
             <div class="progress-bar-wrap" id="grayProgressWrap" style="display:none;margin-top:14px;">
               <div class="progress-bar-fill" id="grayProgressFill"></div>
             </div>
-            <p id="grayStatusText" style="font-size:12px;color:var(--orange);font-weight:700;margin-top:6px;"></p>
+            <p id="grayStatusText" style="font-size:12px;color:var(--accent-text);font-weight:700;margin-top:6px;"></p>
           </div>
         </div>
       </div>
@@ -1565,7 +1565,7 @@
         <h4>Invert PDF Colors (Dark Mode &amp; High Contrast)</h4>
         <div id="invertDropzone"></div>
         <div id="invertOptions" style="display:none;margin-top:14px;">
-          <p id="invertFileInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:12px;"></p>
+          <p id="invertFileInfo" style="font-size:13px;color:var(--accent-text);font-weight:700;margin-bottom:12px;"></p>
           <div class="control-grid">
             <div class="control-field">
               <label for="invertModeSelect">Invert Mode</label>
@@ -1743,7 +1743,7 @@
     sec.style.display = "none";
     sec.innerHTML = `
       <h4>${esc(tool ? tool.title : "Reverse PDF Page Order")}</h4>
-      <p id="revPdfInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:10px;"></p>
+      <p id="revPdfInfo" style="font-size:13px;color:var(--accent-text);font-weight:700;margin-bottom:10px;"></p>
       <p style="font-size:14px;color:var(--ink2);line-height:1.5;">
         ${rich(tool ? tool.description : "Flip the order of pages from back-to-front with one click.")}
       </p>
@@ -1847,7 +1847,7 @@
         <h4>N-Up Multi-Page Sheet Layout</h4>
         <div id="nupDropzone"></div>
         <div id="nupOptions" style="display:none;margin-top:14px;">
-          <p id="nupFileInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:12px;"></p>
+          <p id="nupFileInfo" style="font-size:13px;color:var(--accent-text);font-weight:700;margin-bottom:12px;"></p>
           <span id="nupLayoutLabel" style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:6px;">Select Pages per Sheet:</span>
           <div class="nup-grid-selector" id="nupSelector" role="group" aria-labelledby="nupLayoutLabel">
             <button type="button" class="nup-pill active" data-n="2" aria-pressed="true">2 Pages / Sheet<br><span style="font-size:11px;font-weight:500;opacity:0.8;">Side-by-side</span></button>
@@ -2006,7 +2006,7 @@
         <h4>Headers &amp; Footers Studio</h4>
         <div id="hfDropzone"></div>
         <div id="hfOptions" style="display:none;margin-top:14px;">
-          <p id="hfFileInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:12px;"></p>
+          <p id="hfFileInfo" style="font-size:13px;color:var(--accent-text);font-weight:700;margin-bottom:12px;"></p>
           <div class="control-grid">
             <div class="control-field">
               <label for="hfHeader">Header Text (Top)</label>
@@ -2187,7 +2187,7 @@
             <div class="progress-bar-wrap" id="bprProgressWrap" style="display:none;margin-top:14px;">
               <div class="progress-bar-fill" id="bprProgressFill"></div>
             </div>
-            <p id="bprStatusText" style="font-size:12px;color:var(--orange);font-weight:700;margin-top:6px;"></p>
+            <p id="bprStatusText" style="font-size:12px;color:var(--accent-text);font-weight:700;margin-top:6px;"></p>
           </div>
         </div>
       </div>
@@ -2439,7 +2439,7 @@
         <h4>Add Margins &amp; Breathing Padding to PDF</h4>
         <div id="padDropzone"></div>
         <div id="padOptions" style="display:none;margin-top:14px;">
-          <p id="padFileInfo" style="font-size:13px;color:var(--orange);font-weight:700;margin-bottom:12px;"></p>
+          <p id="padFileInfo" style="font-size:13px;color:var(--accent-text);font-weight:700;margin-bottom:12px;"></p>
           <div class="control-grid">
             <div class="control-field">
               <label for="padPreset">Margin Preset</label>
