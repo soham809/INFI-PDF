@@ -15,6 +15,11 @@
     esc,
     formatBytes,
     debounce,
+    PREVIEW_MAX_EDGE,
+    createPreviewScheduler,
+    createPreviewProxy,
+    ensureCanvasSize,
+    exportFullResCanvas,
     createDropzone,
     triggerDownload,
     showToast
@@ -264,6 +269,7 @@
   // =============================================================
   registerTool("crop-resize-image", function (container) {
     let sourceImage = null;
+    let previewProxy = null;
     let currentSourceUrl = null;
     let rotationAngle = 0;
     let flipH = 1;
@@ -276,6 +282,7 @@
       urls.revokeAll();
       currentSourceUrl = null;
       sourceImage = null;
+      previewProxy = null;
     });
 
     const editorSec = document.createElement("div");
@@ -344,6 +351,7 @@
         urls.revoke(currentSourceUrl);
         currentSourceUrl = url;
         sourceImage = img;
+        previewProxy = createPreviewProxy(img);
         rotationAngle = 0;
         flipH = 1;
         flipV = 1;
@@ -353,7 +361,7 @@
         bottomBar.style.display = "flex";
         editorSec.querySelector("#cropWidth").value = img.naturalWidth;
         editorSec.querySelector("#cropHeight").value = img.naturalHeight;
-        renderCropCanvas();
+        previewScheduler.flush();
       });
     });
 
@@ -363,29 +371,39 @@
       return Math.max(1, Math.min(8000, n));
     }
 
-    function renderCropCanvas() {
-      if (!sourceImage || disposed) return;
+    function renderCropCanvas(targetCanvas, imgSource, scale = 1) {
+      if (!imgSource || disposed) return;
 
-      const canvas = editorSec.querySelector("#cropPreviewCanvas");
-      const targetW = clampDim(editorSec.querySelector("#cropWidth").value, sourceImage.naturalWidth);
-      const targetH = clampDim(editorSec.querySelector("#cropHeight").value, sourceImage.naturalHeight);
+      const fullW = clampDim(editorSec.querySelector("#cropWidth").value, sourceImage ? sourceImage.naturalWidth : imgSource.width);
+      const fullH = clampDim(editorSec.querySelector("#cropHeight").value, sourceImage ? sourceImage.naturalHeight : imgSource.height);
+      const targetW = Math.max(1, Math.round(fullW * scale));
+      const targetH = Math.max(1, Math.round(fullH * scale));
 
       const isRotated90 = rotationAngle % 180 !== 0;
-      canvas.width = isRotated90 ? targetH : targetW;
-      canvas.height = isRotated90 ? targetW : targetH;
+      const outW = isRotated90 ? targetH : targetW;
+      const outH = isRotated90 ? targetW : targetH;
+      ensureCanvasSize(targetCanvas, outW, outH);
 
-      const ctx = canvas.getContext("2d");
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const ctx = targetCanvas.getContext("2d");
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, outW, outH);
 
       ctx.save();
-      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.translate(outW / 2, outH / 2);
       ctx.rotate((rotationAngle * Math.PI) / 180);
       ctx.scale(flipH, flipV);
-      ctx.drawImage(sourceImage, -targetW / 2, -targetH / 2, targetW, targetH);
+      ctx.drawImage(imgSource, -targetW / 2, -targetH / 2, targetW, targetH);
       ctx.restore();
     }
 
-    const debouncedRender = debounce(renderCropCanvas, 90);
+    const previewScheduler = createPreviewScheduler(() => {
+      if (!sourceImage || !previewProxy || disposed) return;
+      const fullW = clampDim(editorSec.querySelector("#cropWidth").value, sourceImage.naturalWidth);
+      const fullH = clampDim(editorSec.querySelector("#cropHeight").value, sourceImage.naturalHeight);
+      const previewScale = Math.min(1, PREVIEW_MAX_EDGE / Math.max(fullW, fullH, 1));
+      const imgSource = previewScale <= previewProxy.scale ? previewProxy.source : sourceImage;
+      renderCropCanvas(editorSec.querySelector("#cropPreviewCanvas"), imgSource, previewScale);
+    });
 
     editorSec.querySelectorAll('input[name="ratio"]').forEach((radio) => {
       radio.addEventListener("change", (e) => {
@@ -401,31 +419,31 @@
         } else if (val === "4:3") {
           editorSec.querySelector("#cropHeight").value = Math.round((curW * 3) / 4);
         }
-        renderCropCanvas();
+        previewScheduler.schedule();
       });
     });
 
-    editorSec.querySelector("#cropWidth").addEventListener("input", debouncedRender);
-    editorSec.querySelector("#cropHeight").addEventListener("input", debouncedRender);
+    editorSec.querySelector("#cropWidth").addEventListener("input", previewScheduler.schedule);
+    editorSec.querySelector("#cropHeight").addEventListener("input", previewScheduler.schedule);
 
     editorSec.querySelector("#btnRotateCw").addEventListener("click", () => {
       rotationAngle = (rotationAngle + 90) % 360;
-      renderCropCanvas();
+      previewScheduler.schedule();
     });
 
     editorSec.querySelector("#btnRotateCcw").addEventListener("click", () => {
       rotationAngle = (rotationAngle + 270) % 360;
-      renderCropCanvas();
+      previewScheduler.schedule();
     });
 
     editorSec.querySelector("#btnFlipH").addEventListener("click", () => {
       flipH *= -1;
-      renderCropCanvas();
+      previewScheduler.schedule();
     });
 
     editorSec.querySelector("#btnFlipV").addEventListener("click", () => {
       flipV *= -1;
-      renderCropCanvas();
+      previewScheduler.schedule();
     });
 
     bottomBar.querySelector("#cropReset").addEventListener("click", () => {
@@ -436,36 +454,31 @@
         editorSec.querySelector("#cropWidth").value = sourceImage.naturalWidth;
         editorSec.querySelector("#cropHeight").value = sourceImage.naturalHeight;
       }
-      renderCropCanvas();
+      previewScheduler.schedule();
     });
 
     bottomBar.querySelector("#cropDownload").addEventListener("click", () => {
-      const canvas = editorSec.querySelector("#cropPreviewCanvas");
-      if (!canvas.width || !canvas.height) return;
+      if (!sourceImage) return;
       const fmt = editorSec.querySelector("#cropFormat").value;
       const ext = fmt === "image/png" ? "png" : fmt === "image/webp" ? "webp" : "jpg";
-
-      if (fmt === "image/jpeg") {
-        const exportCanvas = document.createElement("canvas");
-        exportCanvas.width = canvas.width;
-        exportCanvas.height = canvas.height;
-        const ectx = exportCanvas.getContext("2d");
-        ectx.fillStyle = "#FFFFFF";
-        ectx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
-        ectx.drawImage(canvas, 0, 0);
-        exportCanvas.toBlob((blob) => {
-          exportCanvas.width = 0;
-          exportCanvas.height = 0;
-          if (!blob) {
-            showToast("Export failed");
-            return;
+      exportFullResCanvas(
+        (exportCanvas, img, scale) => {
+          renderCropCanvas(exportCanvas, img, scale);
+          if (fmt === "image/jpeg") {
+            const ctx = exportCanvas.getContext("2d");
+            ctx.save();
+            ctx.globalCompositeOperation = "destination-over";
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+            ctx.restore();
           }
-          triggerDownload(blob, `edited-image.${ext}`);
-          showToast("Cropped image downloaded!");
-        }, fmt, 0.95);
-      } else {
-        downloadCanvasBlob(canvas, `edited-image.${ext}`, fmt, 0.95, "Cropped image downloaded!");
-      }
+        },
+        sourceImage,
+        `edited-image.${ext}`,
+        "Cropped image downloaded!",
+        fmt,
+        0.95
+      );
     });
 
     container.appendChild(dropzone);
@@ -478,6 +491,7 @@
   // =============================================================
   registerTool("text-caption-image", function (container) {
     let sourceImage = null;
+    let previewProxy = null;
     let currentSourceUrl = null;
     let disposed = false;
     const urls = createUrlTracker();
@@ -487,6 +501,7 @@
       urls.revokeAll();
       currentSourceUrl = null;
       sourceImage = null;
+      previewProxy = null;
     });
 
     const wrap = document.createElement("div");
@@ -551,29 +566,38 @@
         urls.revoke(currentSourceUrl);
         currentSourceUrl = url;
         sourceImage = img;
+        previewProxy = createPreviewProxy(img);
         wrap.querySelector("#memeFileInfo").textContent = `${f.name} (${img.naturalWidth} × ${img.naturalHeight}px)`;
         wrap.querySelector("#memeOptions").style.display = "block";
         wrap.querySelector("#memeBottomBar").style.display = "flex";
-        renderMeme();
+        syncMemeLabels();
+        previewScheduler.flush();
       });
     });
 
     wrap.querySelector("#memeDropzone").appendChild(dz);
 
-    function renderMeme() {
-      if (!sourceImage || disposed) return;
-      const canvas = wrap.querySelector("#memeCanvas");
-      canvas.width = sourceImage.naturalWidth;
-      canvas.height = sourceImage.naturalHeight;
-      const ctx = canvas.getContext("2d");
+    function syncMemeLabels() {
+      const size = parseInt(wrap.querySelector("#memeSize").value, 10);
+      wrap.querySelector("#valMemeSize").textContent = size + "px";
+    }
 
-      ctx.drawImage(sourceImage, 0, 0);
+    function renderMeme(targetCanvas, imgSource, scale = 1) {
+      if (!imgSource || disposed) return;
+      const outW = imgSource.naturalWidth || imgSource.width;
+      const outH = imgSource.naturalHeight || imgSource.height;
+      ensureCanvasSize(targetCanvas, outW, outH);
+      const ctx = targetCanvas.getContext("2d");
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, outW, outH);
+      ctx.drawImage(imgSource, 0, 0, outW, outH);
 
       const topText = (wrap.querySelector("#memeTop").value || "").toUpperCase();
       const bottomText = (wrap.querySelector("#memeBottom").value || "").toUpperCase();
       const font = wrap.querySelector("#memeFont").value;
-      const size = parseInt(wrap.querySelector("#memeSize").value, 10);
-      wrap.querySelector("#valMemeSize").textContent = size + "px";
+      const baseSize = parseInt(wrap.querySelector("#memeSize").value, 10);
+      const size = Math.max(1, baseSize * scale);
       const color = wrap.querySelector("#memeColor").value;
       const strokeColor = wrap.querySelector("#memeStrokeColor").value;
 
@@ -581,40 +605,46 @@
       ctx.textAlign = "center";
       ctx.fillStyle = color;
       ctx.strokeStyle = strokeColor;
-      ctx.lineWidth = Math.max(3, Math.round(size / 8));
+      ctx.lineWidth = Math.max(1, Math.max(3, Math.round(baseSize / 8)) * scale);
       ctx.lineJoin = "round";
 
       if (topText) {
-        ctx.strokeText(topText, canvas.width / 2, size + 20);
-        ctx.fillText(topText, canvas.width / 2, size + 20);
+        const topY = (baseSize + 20) * scale;
+        ctx.strokeText(topText, outW / 2, topY);
+        ctx.fillText(topText, outW / 2, topY);
       }
 
       if (bottomText) {
-        ctx.strokeText(bottomText, canvas.width / 2, canvas.height - 30);
-        ctx.fillText(bottomText, canvas.width / 2, canvas.height - 30);
+        const bottomY = outH - 30 * scale;
+        ctx.strokeText(bottomText, outW / 2, bottomY);
+        ctx.fillText(bottomText, outW / 2, bottomY);
       }
     }
 
-    const debouncedRenderMeme = debounce(renderMeme, 90);
+    const previewScheduler = createPreviewScheduler(() => {
+      if (!sourceImage || !previewProxy || disposed) return;
+      const canvas = wrap.querySelector("#memeCanvas");
+      renderMeme(canvas, previewProxy.source, previewProxy.scale);
+    });
 
-    wrap.querySelector("#memeSize").addEventListener("input", (e) => {
-      wrap.querySelector("#valMemeSize").textContent = e.target.value + "px";
-      debouncedRenderMeme();
+    wrap.querySelector("#memeSize").addEventListener("input", () => {
+      syncMemeLabels();
+      previewScheduler.schedule();
     });
 
     ["#memeTop", "#memeBottom", "#memeColor", "#memeStrokeColor"].forEach((sel) => {
-      wrap.querySelector(sel).addEventListener("input", debouncedRenderMeme);
+      wrap.querySelector(sel).addEventListener("input", previewScheduler.schedule);
     });
-    wrap.querySelector("#memeFont").addEventListener("change", renderMeme);
+    wrap.querySelector("#memeFont").addEventListener("change", previewScheduler.schedule);
 
     wrap.querySelector("#memeDownloadBtn").addEventListener("click", () => {
-      const canvas = wrap.querySelector("#memeCanvas");
-      if (!canvas.width || !canvas.height) return;
-      downloadCanvasBlob(canvas, "captioned-meme.png", "image/png", undefined, "Meme downloaded!");
+      exportFullResCanvas(renderMeme, sourceImage, "captioned-meme.png", "Meme downloaded!", "image/png");
     });
 
     wrap.querySelector("#memeResetBtn").addEventListener("click", () => {
+      previewScheduler.cancel();
       sourceImage = null;
+      previewProxy = null;
       urls.revokeAll();
       currentSourceUrl = null;
       wrap.querySelector("#memeOptions").style.display = "none";

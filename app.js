@@ -2119,6 +2119,97 @@
     });
   }
 
+  // Shared Live-Preview Scheduler, Proxy, and Full-Resolution Export Helpers
+  const PREVIEW_MAX_EDGE = 960;
+
+  function createPreviewScheduler(renderFn) {
+    let rafId = null;
+
+    function cancel() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    function schedule() {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        renderFn();
+      });
+    }
+
+    function flush() {
+      cancel();
+      renderFn();
+    }
+
+    registerCleanup(cancel);
+
+    return { schedule, cancel, flush };
+  }
+
+  function createPreviewProxy(sourceImage, maxEdge = PREVIEW_MAX_EDGE) {
+    const natW = sourceImage.naturalWidth || sourceImage.width;
+    const natH = sourceImage.naturalHeight || sourceImage.height;
+    const longest = Math.max(natW, natH);
+    if (!longest || longest <= maxEdge) {
+      return {
+        source: sourceImage,
+        width: natW,
+        height: natH,
+        scale: 1
+      };
+    }
+
+    const scale = maxEdge / longest;
+    const width = Math.max(1, Math.round(natW * scale));
+    const height = Math.max(1, Math.round(natH * scale));
+    const proxyCanvas = document.createElement("canvas");
+    proxyCanvas.width = width;
+    proxyCanvas.height = height;
+    const pCtx = proxyCanvas.getContext("2d");
+    pCtx.imageSmoothingEnabled = true;
+    pCtx.imageSmoothingQuality = "high";
+    pCtx.drawImage(sourceImage, 0, 0, width, height);
+
+    return {
+      source: proxyCanvas,
+      width,
+      height,
+      scale: width / natW
+    };
+  }
+
+  function ensureCanvasSize(canvas, width, height) {
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
+  }
+
+  function exportFullResCanvas(renderFn, sourceImage, filename, toastMessage, mimeType, quality) {
+    if (!sourceImage) return;
+    const exportCanvas = document.createElement("canvas");
+    renderFn(exportCanvas, sourceImage, 1);
+    const onBlob = (blob) => {
+      exportCanvas.width = 0;
+      exportCanvas.height = 0;
+      if (!blob) {
+        showToast("Failed to export image");
+        return;
+      }
+      triggerDownload(blob, filename);
+      if (toastMessage) showToast(toastMessage);
+    };
+    if (quality !== undefined) {
+      exportCanvas.toBlob(onBlob, mimeType, quality);
+    } else if (mimeType !== undefined) {
+      exportCanvas.toBlob(onBlob, mimeType);
+    } else {
+      exportCanvas.toBlob(onBlob);
+    }
+  }
+
   // Reusable Dropzone Creator with Keyboard Accessibility & Pending Files Auto-Handoff
   function createDropzone(accept, multiple, onFiles) {
     const wrap = document.createElement("div");
@@ -2322,6 +2413,7 @@
     } else {
       // Image Processing Workbench with Live Canvas Filters
       let sourceImage = null;
+      let previewProxy = null;
       let currentObjUrl = null;
 
       const sec = document.createElement("div");
@@ -2348,79 +2440,93 @@
         <button class="btn btn-primary" id="genDownload" type="button">Download Processed Image ⚡</button>
       `;
 
-      function applyFilter() {
-        if (!sourceImage) return;
-        const canvas = sec.querySelector("#genCanvas");
-        canvas.width = sourceImage.naturalWidth;
-        canvas.height = sourceImage.naturalHeight;
-        const ctx = canvas.getContext("2d");
+      const intensityInput = sec.querySelector("#genIntensity");
+      const intensityVal = sec.querySelector("#genIntensityVal");
 
-        const intensity = parseInt(sec.querySelector("#genIntensity").value, 10);
-        sec.querySelector("#genIntensityVal").textContent = intensity + "%";
+      function syncGenLabels() {
+        const intensity = parseInt(intensityInput.value, 10);
+        intensityVal.textContent = intensity + "%";
+      }
 
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      function applyFilter(targetCanvas, imgSource, scale = 1) {
+        if (!imgSource) return;
+        const outW = imgSource.naturalWidth || imgSource.width;
+        const outH = imgSource.naturalHeight || imgSource.height;
+        ensureCanvasSize(targetCanvas, outW, outH);
+        const ctx = targetCanvas.getContext("2d");
+
+        const intensity = parseInt(intensityInput.value, 10);
+
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.filter = "none";
+        ctx.clearRect(0, 0, outW, outH);
 
         if (tool.slug === "image-filters" || tool.slug === "black-and-white-image") {
           ctx.filter = `grayscale(${intensity}%) contrast(${100 + (intensity - 100) / 2}%)`;
-          ctx.drawImage(sourceImage, 0, 0);
+          ctx.drawImage(imgSource, 0, 0, outW, outH);
+          ctx.filter = "none";
         } else if (tool.slug === "invert-image-colors") {
           ctx.filter = `invert(${intensity}%)`;
-          ctx.drawImage(sourceImage, 0, 0);
+          ctx.drawImage(imgSource, 0, 0, outW, outH);
+          ctx.filter = "none";
         } else if (tool.slug === "rounded-corners-image") {
-          const radius = Math.min(canvas.width, canvas.height) * (intensity / 400);
+          const radius = Math.min(outW, outH) * (intensity / 400);
           ctx.save();
           ctx.beginPath();
           ctx.moveTo(radius, 0);
-          ctx.arcTo(canvas.width, 0, canvas.width, canvas.height, radius);
-          ctx.arcTo(canvas.width, canvas.height, 0, canvas.height, radius);
-          ctx.arcTo(0, canvas.height, 0, 0, radius);
-          ctx.arcTo(0, 0, canvas.width, 0, radius);
+          ctx.arcTo(outW, 0, outW, outH, radius);
+          ctx.arcTo(outW, outH, 0, outH, radius);
+          ctx.arcTo(0, outH, 0, 0, radius);
+          ctx.arcTo(0, 0, outW, 0, radius);
           ctx.closePath();
           ctx.clip();
-          ctx.drawImage(sourceImage, 0, 0);
+          ctx.drawImage(imgSource, 0, 0, outW, outH);
           ctx.restore();
         } else if (tool.slug === "border-frame-image") {
-          const borderW = Math.round(20 * (intensity / 100));
+          const borderW = Math.round(20 * (intensity / 100) * scale);
           ctx.fillStyle = "#FFFFFF";
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.drawImage(sourceImage, borderW, borderW, canvas.width - borderW * 2, canvas.height - borderW * 2);
+          ctx.fillRect(0, 0, outW, outH);
+          ctx.drawImage(imgSource, borderW, borderW, outW - borderW * 2, outH - borderW * 2);
         } else if (tool.slug === "vignette-shadow-image") {
-          ctx.drawImage(sourceImage, 0, 0);
+          ctx.drawImage(imgSource, 0, 0, outW, outH);
           const grad = ctx.createRadialGradient(
-            canvas.width / 2,
-            canvas.height / 2,
-            canvas.width * 0.3,
-            canvas.width / 2,
-            canvas.height / 2,
-            canvas.width * 0.7
+            outW / 2,
+            outH / 2,
+            outW * 0.3,
+            outW / 2,
+            outH / 2,
+            outW * 0.7
           );
           grad.addColorStop(0, "rgba(0,0,0,0)");
           grad.addColorStop(1, `rgba(0,0,0,${Math.min(0.85, (intensity / 100) * 0.65)})`);
           ctx.fillStyle = grad;
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillRect(0, 0, outW, outH);
         } else if (tool.slug === "flip-mirror-image") {
           ctx.save();
-          ctx.translate(canvas.width, 0);
+          ctx.translate(outW, 0);
           ctx.scale(-1, 1);
-          ctx.drawImage(sourceImage, 0, 0);
+          ctx.drawImage(imgSource, 0, 0, outW, outH);
           ctx.restore();
         } else {
-          ctx.drawImage(sourceImage, 0, 0);
+          ctx.drawImage(imgSource, 0, 0, outW, outH);
         }
       }
 
-      const intensityInput = sec.querySelector("#genIntensity");
-      const intensityVal = sec.querySelector("#genIntensityVal");
-      const debouncedApply = debounce(applyFilter, 80);
+      const previewScheduler = createPreviewScheduler(() => {
+        if (!sourceImage || !previewProxy) return;
+        const canvas = sec.querySelector("#genCanvas");
+        applyFilter(canvas, previewProxy.source, previewProxy.scale);
+      });
 
       intensityInput.addEventListener("input", () => {
-        intensityVal.textContent = intensityInput.value + "%";
-        debouncedApply();
+        syncGenLabels();
+        previewScheduler.schedule();
       });
 
       registerCleanup(() => {
-        debouncedApply.cancel();
+        previewScheduler.cancel();
         sourceImage = null;
+        previewProxy = null;
         if (currentObjUrl) {
           URL.revokeObjectURL(currentObjUrl);
           currentObjUrl = null;
@@ -2448,9 +2554,11 @@
             currentObjUrl = null;
           }
           sourceImage = img;
+          previewProxy = createPreviewProxy(img);
           sec.style.display = "block";
           bottomBar.style.display = "flex";
-          applyFilter();
+          syncGenLabels();
+          previewScheduler.flush();
         };
         img.onerror = () => {
           if (currentObjUrl === objUrl) {
@@ -2463,8 +2571,9 @@
       });
 
       bottomBar.querySelector("#genReset").addEventListener("click", () => {
-        debouncedApply.cancel();
+        previewScheduler.cancel();
         sourceImage = null;
+        previewProxy = null;
         if (currentObjUrl) {
           URL.revokeObjectURL(currentObjUrl);
           currentObjUrl = null;
@@ -2479,15 +2588,7 @@
       });
 
       bottomBar.querySelector("#genDownload").addEventListener("click", () => {
-        const canvas = sec.querySelector("#genCanvas");
-        canvas.toBlob((blob) => {
-          if (!blob) {
-            showToast("Failed to export image");
-            return;
-          }
-          triggerDownload(blob, `${tool.slug}-photo.png`);
-          showToast("Image downloaded successfully!");
-        }, "image/png");
+        exportFullResCanvas(applyFilter, sourceImage, `${tool.slug}-photo.png`, "Image downloaded successfully!", "image/png");
       });
 
       container.appendChild(dropzone);
@@ -2509,6 +2610,11 @@
     debounce,
     throttle,
     canvasToBytes,
+    PREVIEW_MAX_EDGE,
+    createPreviewScheduler,
+    createPreviewProxy,
+    ensureCanvasSize,
+    exportFullResCanvas,
     createDropzone,
     triggerDownload,
     showToast,

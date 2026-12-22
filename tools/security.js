@@ -18,6 +18,9 @@
     formatBytes,
     debounce,
     canvasToBytes,
+    createPreviewScheduler,
+    createPreviewProxy,
+    ensureCanvasSize,
     createDropzone,
     triggerDownload,
     showToast
@@ -484,6 +487,7 @@
     let loadedFile = null;
     let isPdf = false;
     let imageSource = null;
+    let previewProxy = null;
     let logoImage = null;
     let watermarkType = "text";
     let disposed = false;
@@ -492,6 +496,7 @@
       disposed = true;
       loadedFile = null;
       imageSource = null;
+      previewProxy = null;
       logoImage = null;
     });
 
@@ -502,7 +507,9 @@
       isPdf = file.name.toLowerCase().endsWith(".pdf") || file.type === "application/pdf";
 
       if (isPdf) {
+        previewScheduler.cancel();
         imageSource = null;
+        previewProxy = null;
         wmSec.style.display = "block";
         bottomBar.style.display = "flex";
         wmSec.querySelector("#wmPreviewArea").style.display = "none";
@@ -515,11 +522,13 @@
           img.onload = () => {
             if (disposed) return;
             imageSource = img;
+            previewProxy = createPreviewProxy(img);
             wmSec.style.display = "block";
             bottomBar.style.display = "flex";
             wmSec.querySelector("#wmPreviewArea").style.display = "block";
             wmSec.querySelector("#wmFileNotice").textContent = `Selected Image: ${file.name} (${img.naturalWidth} × ${img.naturalHeight}px)`;
-            updatePreview();
+            syncReadouts();
+            previewScheduler.flush();
           };
           img.src = e.target.result;
         };
@@ -614,7 +623,7 @@
       wmSec.querySelector("#wmTypeImageBtn").setAttribute("aria-pressed", "false");
       wmSec.querySelector("#wmTextControls").style.display = "grid";
       wmSec.querySelector("#wmLogoControls").style.display = "none";
-      updatePreview();
+      previewScheduler.schedule();
     });
 
     wmSec.querySelector("#wmTypeImageBtn").addEventListener("click", () => {
@@ -625,7 +634,7 @@
       wmSec.querySelector("#wmTypeTextBtn").setAttribute("aria-pressed", "false");
       wmSec.querySelector("#wmTextControls").style.display = "none";
       wmSec.querySelector("#wmLogoControls").style.display = "grid";
-      updatePreview();
+      previewScheduler.schedule();
     });
 
     wmSec.querySelector("#wmLogoInput").addEventListener("change", (e) => {
@@ -639,22 +648,23 @@
           if (disposed) return;
           logoImage = img;
           showToast("Logo watermark loaded!");
-          updatePreview();
+          previewScheduler.schedule();
         };
         img.src = ev.target.result;
       };
       reader.readAsDataURL(f);
     });
 
-    function updatePreview() {
-      syncReadouts();
-      if (!imageSource || isPdf || disposed) return;
-      const canvas = wmSec.querySelector("#wmCanvas");
-      canvas.width = imageSource.naturalWidth;
-      canvas.height = imageSource.naturalHeight;
-      const ctx = canvas.getContext("2d");
+    function renderWatermark(targetCanvas, imgSource, scale = 1) {
+      if (!imgSource || isPdf || disposed) return;
+      const outW = imgSource.naturalWidth || imgSource.width;
+      const outH = imgSource.naturalHeight || imgSource.height;
+      ensureCanvasSize(targetCanvas, outW, outH);
+      const ctx = targetCanvas.getContext("2d");
 
-      ctx.drawImage(imageSource, 0, 0);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, outW, outH);
+      ctx.drawImage(imgSource, 0, 0, outW, outH);
 
       const opacity = parseInt(wmSec.querySelector("#wmOpacity").value, 10) / 100;
       const pos = wmSec.querySelector("#wmPos").value;
@@ -664,7 +674,7 @@
 
       if (watermarkType === "text") {
         const text = wmSec.querySelector("#wmText").value || "CONFIDENTIAL";
-        const size = parseInt(wmSec.querySelector("#wmSize").value, 10);
+        const size = Math.max(1, parseInt(wmSec.querySelector("#wmSize").value, 10) * scale);
         const rot = parseInt(wmSec.querySelector("#wmRot").value, 10);
         const color = wmSec.querySelector("#wmColor").value;
 
@@ -674,61 +684,73 @@
         ctx.textBaseline = "middle";
 
         if (pos === "tile") {
-          for (let x = 0; x < canvas.width; x += 320) {
-            for (let y = 0; y < canvas.height; y += 220) {
+          const stepX = Math.max(1, 320 * scale);
+          const stepY = Math.max(1, 220 * scale);
+          const offX = 100 * scale;
+          const offY = 80 * scale;
+          for (let x = 0; x < outW; x += stepX) {
+            for (let y = 0; y < outH; y += stepY) {
               ctx.save();
-              ctx.translate(x + 100, y + 80);
+              ctx.translate(x + offX, y + offY);
               ctx.rotate((rot * Math.PI) / 180);
               ctx.fillText(text, 0, 0);
               ctx.restore();
             }
           }
         } else if (pos === "bottom-right") {
-          ctx.fillText(text, canvas.width - size * 3, canvas.height - size);
+          ctx.fillText(text, outW - size * 3, outH - size);
         } else if (pos === "top-right") {
-          ctx.fillText(text, canvas.width - size * 3, size * 2);
+          ctx.fillText(text, outW - size * 3, size * 2);
         } else if (pos === "bottom-left") {
-          ctx.fillText(text, size * 3, canvas.height - size);
+          ctx.fillText(text, size * 3, outH - size);
         } else {
-          ctx.translate(canvas.width / 2, canvas.height / 2);
+          ctx.translate(outW / 2, outH / 2);
           ctx.rotate((rot * Math.PI) / 180);
           ctx.fillText(text, 0, 0);
         }
       } else if (watermarkType === "image" && logoImage) {
-        const scale = parseInt(wmSec.querySelector("#wmLogoScale").value, 10) / 100;
-        const logoW = canvas.width * 0.3 * scale;
+        const logoScale = parseInt(wmSec.querySelector("#wmLogoScale").value, 10) / 100;
+        const logoW = outW * 0.3 * logoScale;
         const logoH = logoW * (logoImage.naturalHeight / logoImage.naturalWidth);
+        const margin = 30 * scale;
 
         if (pos === "tile") {
-          for (let x = 40; x < canvas.width; x += logoW + 120) {
-            for (let y = 40; y < canvas.height; y += logoH + 100) {
+          const start = 40 * scale;
+          const stepX = Math.max(1, logoW + 120 * scale);
+          const stepY = Math.max(1, logoH + 100 * scale);
+          for (let x = start; x < outW; x += stepX) {
+            for (let y = start; y < outH; y += stepY) {
               ctx.drawImage(logoImage, x, y, logoW, logoH);
             }
           }
         } else if (pos === "bottom-right") {
-          ctx.drawImage(logoImage, canvas.width - logoW - 30, canvas.height - logoH - 30, logoW, logoH);
+          ctx.drawImage(logoImage, outW - logoW - margin, outH - logoH - margin, logoW, logoH);
         } else if (pos === "top-right") {
-          ctx.drawImage(logoImage, canvas.width - logoW - 30, 30, logoW, logoH);
+          ctx.drawImage(logoImage, outW - logoW - margin, margin, logoW, logoH);
         } else if (pos === "bottom-left") {
-          ctx.drawImage(logoImage, 30, canvas.height - logoH - 30, logoW, logoH);
+          ctx.drawImage(logoImage, margin, outH - logoH - margin, logoW, logoH);
         } else {
-          ctx.drawImage(logoImage, (canvas.width - logoW) / 2, (canvas.height - logoH) / 2, logoW, logoH);
+          ctx.drawImage(logoImage, (outW - logoW) / 2, (outH - logoH) / 2, logoW, logoH);
         }
       }
 
       ctx.restore();
     }
 
-    const debouncedPreview = debounce(updatePreview, 120);
+    const previewScheduler = createPreviewScheduler(() => {
+      if (!imageSource || !previewProxy || isPdf || disposed) return;
+      const canvas = wmSec.querySelector("#wmCanvas");
+      renderWatermark(canvas, previewProxy.source, previewProxy.scale);
+    });
 
     ["#wmText", "#wmSize", "#wmOpacity", "#wmRot", "#wmColor", "#wmLogoScale"].forEach((sel) => {
       wmSec.querySelector(sel).addEventListener("input", () => {
         syncReadouts();
-        debouncedPreview();
+        previewScheduler.schedule();
       });
     });
 
-    wmSec.querySelector("#wmPos").addEventListener("change", updatePreview);
+    wmSec.querySelector("#wmPos").addEventListener("change", previewScheduler.schedule);
 
     bottomBar.querySelector("#wmApply").addEventListener("click", async () => {
       if (!loadedFile) return;
@@ -738,8 +760,12 @@
 
       try {
         if (!isPdf) {
-          const canvas = wmSec.querySelector("#wmCanvas");
-          const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+          if (!imageSource) return;
+          const exportCanvas = document.createElement("canvas");
+          renderWatermark(exportCanvas, imageSource, 1);
+          const blob = await new Promise((resolve) => exportCanvas.toBlob(resolve, "image/png"));
+          exportCanvas.width = 0;
+          exportCanvas.height = 0;
           if (disposed || !blob) return;
           triggerDownload(blob, "watermarked-image.png");
           showToast("Watermarked image downloaded!");
@@ -898,8 +924,10 @@
     });
 
     bottomBar.querySelector("#wmReset").addEventListener("click", () => {
+      previewScheduler.cancel();
       loadedFile = null;
       imageSource = null;
+      previewProxy = null;
       logoImage = null;
       wmSec.style.display = "none";
       bottomBar.style.display = "none";

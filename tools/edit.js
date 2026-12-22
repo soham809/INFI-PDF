@@ -16,6 +16,10 @@
     esc,
     debounce,
     canvasToBytes,
+    createPreviewScheduler,
+    createPreviewProxy,
+    ensureCanvasSize,
+    exportFullResCanvas,
     createDropzone,
     triggerDownload,
     showToast
@@ -340,6 +344,7 @@
   // =============================================================
   registerTool("image-filters", function (container) {
     let sourceImage = null;
+    let previewProxy = null;
     let currentSourceUrl = null;
     let disposed = false;
     const urls = createUrlTracker();
@@ -349,6 +354,7 @@
       urls.revokeAll();
       currentSourceUrl = null;
       sourceImage = null;
+      previewProxy = null;
     });
 
     const wrap = document.createElement("div");
@@ -425,10 +431,12 @@
         urls.revoke(currentSourceUrl);
         currentSourceUrl = url;
         sourceImage = img;
+        previewProxy = createPreviewProxy(img);
         wrap.querySelector("#fltFileInfo").textContent = `${f.name} (${img.naturalWidth} × ${img.naturalHeight}px)`;
         wrap.querySelector("#fltOptions").style.display = "block";
         wrap.querySelector("#fltBottomBar").style.display = "flex";
-        apply();
+        syncReadouts();
+        previewScheduler.flush();
       });
     });
 
@@ -451,27 +459,34 @@
       });
     }
 
-    function apply() {
-      if (!sourceImage || disposed) return;
-      syncReadouts();
+    function apply(targetCanvas, imgSource, scale = 1) {
+      if (!imgSource || disposed) return;
       const b = wrap.querySelector("#slBright").value;
       const c = wrap.querySelector("#slContrast").value;
       const s = wrap.querySelector("#slSat").value;
       const sep = wrap.querySelector("#slSepia").value;
       const h = wrap.querySelector("#slHue").value;
-      const bl = wrap.querySelector("#slBlur").value;
+      const bl = (parseFloat(wrap.querySelector("#slBlur").value) || 0) * scale;
       const inv = wrap.querySelector("#slInvert").value;
 
-      const canvas = wrap.querySelector("#fltCanvas");
-      canvas.width = sourceImage.naturalWidth;
-      canvas.height = sourceImage.naturalHeight;
-      const ctx = canvas.getContext("2d");
+      const outW = imgSource.naturalWidth || imgSource.width;
+      const outH = imgSource.naturalHeight || imgSource.height;
+      ensureCanvasSize(targetCanvas, outW, outH);
+      const ctx = targetCanvas.getContext("2d");
 
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.filter = "none";
+      ctx.clearRect(0, 0, outW, outH);
       ctx.filter = `brightness(${b}%) contrast(${c}%) saturate(${s}%) sepia(${sep}%) hue-rotate(${h}deg) blur(${bl}px) invert(${inv}%)`;
-      ctx.drawImage(sourceImage, 0, 0);
+      ctx.drawImage(imgSource, 0, 0, outW, outH);
+      ctx.filter = "none";
     }
 
-    const debouncedApply = debounce(apply, 90);
+    const previewScheduler = createPreviewScheduler(() => {
+      if (!sourceImage || !previewProxy || disposed) return;
+      const canvas = wrap.querySelector("#fltCanvas");
+      apply(canvas, previewProxy.source, previewProxy.scale);
+    });
 
     sliderSpecs.forEach((s) => {
       wrap.querySelector("#sl" + s.id).addEventListener("input", (e) => {
@@ -480,7 +495,7 @@
           p.classList.remove("active");
           p.setAttribute("aria-pressed", "false");
         });
-        debouncedApply();
+        previewScheduler.schedule();
       });
     });
 
@@ -507,18 +522,19 @@
         sliderSpecs.forEach((s) => {
           wrap.querySelector("#sl" + s.id).value = cfg[s.id] !== undefined ? cfg[s.id] : s.def;
         });
-        apply();
+        syncReadouts();
+        previewScheduler.schedule();
       });
     });
 
     wrap.querySelector("#fltDownloadBtn").addEventListener("click", () => {
-      const canvas = wrap.querySelector("#fltCanvas");
-      if (!canvas.width || !canvas.height) return;
-      downloadCanvasBlob(canvas, "filtered-image.png", "image/png", undefined, "Filtered image downloaded!");
+      exportFullResCanvas(apply, sourceImage, "filtered-image.png", "Filtered image downloaded!", "image/png");
     });
 
     wrap.querySelector("#fltResetBtn").addEventListener("click", () => {
+      previewScheduler.cancel();
       sourceImage = null;
+      previewProxy = null;
       urls.revokeAll();
       currentSourceUrl = null;
       wrap.querySelector("#fltOptions").style.display = "none";
@@ -766,6 +782,7 @@
   // =============================================================
   registerTool("black-and-white-image", function (container) {
     let sourceImage = null;
+    let previewProxy = null;
     let currentSourceUrl = null;
     let activeMode = "noir";
     let disposed = false;
@@ -776,6 +793,7 @@
       urls.revokeAll();
       currentSourceUrl = null;
       sourceImage = null;
+      previewProxy = null;
     });
 
     const wrap = document.createElement("div");
@@ -835,10 +853,12 @@
         urls.revoke(currentSourceUrl);
         currentSourceUrl = url;
         sourceImage = img;
+        previewProxy = createPreviewProxy(img);
         wrap.querySelector("#bwFileInfo").textContent = `${f.name} (${img.naturalWidth} × ${img.naturalHeight}px)`;
         wrap.querySelector("#bwOptions").style.display = "block";
         wrap.querySelector("#bwBottomBar").style.display = "flex";
-        renderBw();
+        syncBwLabels();
+        previewScheduler.flush();
       });
     });
 
@@ -849,22 +869,29 @@
       return [(c >> 16) & 255, (c >> 8) & 255, c & 255];
     }
 
-    function renderBw() {
-      if (!sourceImage || disposed) return;
-      const canvas = wrap.querySelector("#bwCanvas");
-      canvas.width = sourceImage.naturalWidth;
-      canvas.height = sourceImage.naturalHeight;
-      const ctx = canvas.getContext("2d");
+    function syncBwLabels() {
+      const contrastPct = parseInt(wrap.querySelector("#bwContrast").value, 10);
+      const grain = parseInt(wrap.querySelector("#bwGrain").value, 10);
+      wrap.querySelector("#valBwContrast").textContent = contrastPct + "%";
+      wrap.querySelector("#valBwGrain").textContent = grain + "%";
+    }
 
-      ctx.drawImage(sourceImage, 0, 0);
+    function renderBw(targetCanvas, imgSource, scale = 1) {
+      if (!imgSource || disposed) return;
+      const outW = imgSource.naturalWidth || imgSource.width;
+      const outH = imgSource.naturalHeight || imgSource.height;
+      ensureCanvasSize(targetCanvas, outW, outH);
+      const ctx = targetCanvas.getContext("2d");
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, outW, outH);
+      ctx.drawImage(imgSource, 0, 0, outW, outH);
 
       const contrastPct = parseInt(wrap.querySelector("#bwContrast").value, 10);
       const contrast = contrastPct / 100;
       const grain = parseInt(wrap.querySelector("#bwGrain").value, 10);
-      wrap.querySelector("#valBwContrast").textContent = contrastPct + "%";
-      wrap.querySelector("#valBwGrain").textContent = grain + "%";
 
-      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const imgData = ctx.getImageData(0, 0, outW, outH);
       const d = imgData.data;
 
       const darkCol = hexToRgb(wrap.querySelector("#duoDark").value);
@@ -904,7 +931,11 @@
       ctx.putImageData(imgData, 0, 0);
     }
 
-    const debouncedRenderBw = debounce(renderBw, 100);
+    const previewScheduler = createPreviewScheduler(() => {
+      if (!sourceImage || !previewProxy || disposed) return;
+      const canvas = wrap.querySelector("#bwCanvas");
+      renderBw(canvas, previewProxy.source, previewProxy.scale);
+    });
 
     wrap.querySelectorAll("#bwModes .filter-preset-pill").forEach((pill) => {
       pill.addEventListener("click", () => {
@@ -929,29 +960,29 @@
           wrap.querySelector("#duoDark").value = "#031E38";
           wrap.querySelector("#duoLight").value = "#89D2F0";
         }
-        renderBw();
+        previewScheduler.schedule();
       });
     });
 
-    wrap.querySelector("#bwContrast").addEventListener("input", (e) => {
-      wrap.querySelector("#valBwContrast").textContent = e.target.value + "%";
-      debouncedRenderBw();
+    wrap.querySelector("#bwContrast").addEventListener("input", () => {
+      syncBwLabels();
+      previewScheduler.schedule();
     });
-    wrap.querySelector("#bwGrain").addEventListener("input", (e) => {
-      wrap.querySelector("#valBwGrain").textContent = e.target.value + "%";
-      debouncedRenderBw();
+    wrap.querySelector("#bwGrain").addEventListener("input", () => {
+      syncBwLabels();
+      previewScheduler.schedule();
     });
-    wrap.querySelector("#duoDark").addEventListener("input", debouncedRenderBw);
-    wrap.querySelector("#duoLight").addEventListener("input", debouncedRenderBw);
+    wrap.querySelector("#duoDark").addEventListener("input", previewScheduler.schedule);
+    wrap.querySelector("#duoLight").addEventListener("input", previewScheduler.schedule);
 
     wrap.querySelector("#bwDownloadBtn").addEventListener("click", () => {
-      const canvas = wrap.querySelector("#bwCanvas");
-      if (!canvas.width || !canvas.height) return;
-      downloadCanvasBlob(canvas, "bw-duotone-masterpiece.png", "image/png", undefined, "Image downloaded!");
+      exportFullResCanvas(renderBw, sourceImage, "bw-duotone-masterpiece.png", "Image downloaded!", "image/png");
     });
 
     wrap.querySelector("#bwResetBtn").addEventListener("click", () => {
+      previewScheduler.cancel();
       sourceImage = null;
+      previewProxy = null;
       urls.revokeAll();
       currentSourceUrl = null;
       wrap.querySelector("#bwOptions").style.display = "none";
@@ -964,6 +995,7 @@
   // =============================================================
   registerTool("sharpen-image", function (container) {
     let sourceImage = null;
+    let previewProxy = null;
     let currentSourceUrl = null;
     let intensity = 100;
     let disposed = false;
@@ -974,6 +1006,7 @@
       urls.revokeAll();
       currentSourceUrl = null;
       sourceImage = null;
+      previewProxy = null;
     });
 
     const wrap = document.createElement("div");
@@ -1013,7 +1046,6 @@
     container.appendChild(wrap);
 
     const canvas = wrap.querySelector("#sharpCanvas");
-    const ctx = canvas.getContext("2d");
 
     const dz = createDropzone("image/*", false, (files) => {
       const file = files[0];
@@ -1026,23 +1058,26 @@
         urls.revoke(currentSourceUrl);
         currentSourceUrl = url;
         sourceImage = img;
+        previewProxy = createPreviewProxy(img);
         wrap.querySelector("#sharpDropzone").style.display = "none";
         wrap.querySelector("#sharpStageWrap").style.display = "block";
         wrap.querySelector("#sharpResetBtn").style.display = "block";
         wrap.querySelector("#sharpExportBtn").disabled = false;
-        applySharpen();
+        previewScheduler.flush();
       });
     });
     wrap.querySelector("#sharpDropzone").appendChild(dz);
 
-    function applySharpen() {
-      if (!sourceImage || disposed) return;
-      const w = sourceImage.naturalWidth;
-      const h = sourceImage.naturalHeight;
-      canvas.width = w;
-      canvas.height = h;
+    function applySharpen(targetCanvas, imgSource, scale = 1) {
+      if (!imgSource || disposed) return;
+      const w = imgSource.naturalWidth || imgSource.width;
+      const h = imgSource.naturalHeight || imgSource.height;
+      ensureCanvasSize(targetCanvas, w, h);
+      const ctx = targetCanvas.getContext("2d");
 
-      ctx.drawImage(sourceImage, 0, 0);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(imgSource, 0, 0, w, h);
       if (intensity === 0) return;
 
       const imgData = ctx.getImageData(0, 0, w, h);
@@ -1081,7 +1116,10 @@
       ctx.putImageData(output, 0, 0);
     }
 
-    const debouncedSharpen = debounce(applySharpen, 100);
+    const previewScheduler = createPreviewScheduler(() => {
+      if (!sourceImage || !previewProxy || disposed) return;
+      applySharpen(canvas, previewProxy.source, previewProxy.scale);
+    });
 
     wrap.querySelector("#sharpSlider").addEventListener("input", (e) => {
       intensity = parseInt(e.target.value, 10);
@@ -1089,7 +1127,7 @@
       wrap.querySelectorAll('input[name="sharpPreset"]').forEach((r) => {
         r.checked = parseInt(r.value, 10) === intensity;
       });
-      debouncedSharpen();
+      previewScheduler.schedule();
     });
 
     wrap.querySelectorAll('input[name="sharpPreset"]').forEach((radio) => {
@@ -1097,12 +1135,14 @@
         intensity = parseInt(e.target.value, 10);
         wrap.querySelector("#sharpSlider").value = intensity;
         wrap.querySelector("#valSharp").textContent = intensity + "%";
-        applySharpen();
+        previewScheduler.schedule();
       });
     });
 
     wrap.querySelector("#sharpResetBtn").addEventListener("click", () => {
+      previewScheduler.cancel();
       sourceImage = null;
+      previewProxy = null;
       urls.revokeAll();
       currentSourceUrl = null;
       canvas.width = 0;
@@ -1114,8 +1154,7 @@
     });
 
     wrap.querySelector("#sharpExportBtn").addEventListener("click", () => {
-      if (!canvas.width || !canvas.height) return;
-      downloadCanvasBlob(canvas, "sharpened-image.png", "image/png", undefined, "Sharpened image downloaded!");
+      exportFullResCanvas(applySharpen, sourceImage, "sharpened-image.png", "Sharpened image downloaded!", "image/png");
     });
   });
 
@@ -1124,6 +1163,7 @@
   // =============================================================
   registerTool("noise-grain-image", function (container) {
     let sourceImage = null;
+    let previewProxy = null;
     let currentSourceUrl = null;
     let disposed = false;
     const urls = createUrlTracker();
@@ -1133,6 +1173,7 @@
       urls.revokeAll();
       currentSourceUrl = null;
       sourceImage = null;
+      previewProxy = null;
     });
 
     const wrap = document.createElement("div");
@@ -1187,30 +1228,38 @@
         urls.revoke(currentSourceUrl);
         currentSourceUrl = url;
         sourceImage = img;
+        previewProxy = createPreviewProxy(img);
         wrap.querySelector("#grainFileInfo").textContent = `${f.name} (${img.naturalWidth} × ${img.naturalHeight}px)`;
         wrap.querySelector("#grainOptions").style.display = "block";
         wrap.querySelector("#grainBottomBar").style.display = "flex";
-        renderGrain();
+        syncGrainLabels();
+        previewScheduler.flush();
       });
     });
 
     wrap.querySelector("#grainDropzone").appendChild(dz);
 
-    function renderGrain() {
-      if (!sourceImage || disposed) return;
-      const canvas = wrap.querySelector("#grainCanvas");
-      canvas.width = sourceImage.naturalWidth;
-      canvas.height = sourceImage.naturalHeight;
-      const ctx = canvas.getContext("2d");
-
-      ctx.drawImage(sourceImage, 0, 0);
-
+    function syncGrainLabels() {
       const amount = parseInt(wrap.querySelector("#grainAmount").value, 10);
       wrap.querySelector("#valGrainAmount").textContent = amount + "%";
+    }
+
+    function renderGrain(targetCanvas, imgSource, scale = 1) {
+      if (!imgSource || disposed) return;
+      const outW = imgSource.naturalWidth || imgSource.width;
+      const outH = imgSource.naturalHeight || imgSource.height;
+      ensureCanvasSize(targetCanvas, outW, outH);
+      const ctx = targetCanvas.getContext("2d");
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, outW, outH);
+      ctx.drawImage(imgSource, 0, 0, outW, outH);
+
+      const amount = parseInt(wrap.querySelector("#grainAmount").value, 10);
       const type = wrap.querySelector("#grainType").value;
       const colorNoise = wrap.querySelector("#grainColor").checked;
 
-      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const imgData = ctx.getImageData(0, 0, outW, outH);
       const d = imgData.data;
       const scaleFactor = amount * (type === "8mm" ? 1.6 : type === "16mm" ? 1.2 : 0.85);
 
@@ -1234,23 +1283,27 @@
       ctx.putImageData(imgData, 0, 0);
     }
 
-    const debouncedRenderGrain = debounce(renderGrain, 100);
-
-    wrap.querySelector("#grainAmount").addEventListener("input", (e) => {
-      wrap.querySelector("#valGrainAmount").textContent = e.target.value + "%";
-      debouncedRenderGrain();
+    const previewScheduler = createPreviewScheduler(() => {
+      if (!sourceImage || !previewProxy || disposed) return;
+      const canvas = wrap.querySelector("#grainCanvas");
+      renderGrain(canvas, previewProxy.source, previewProxy.scale);
     });
-    wrap.querySelector("#grainType").addEventListener("change", renderGrain);
-    wrap.querySelector("#grainColor").addEventListener("change", renderGrain);
+
+    wrap.querySelector("#grainAmount").addEventListener("input", () => {
+      syncGrainLabels();
+      previewScheduler.schedule();
+    });
+    wrap.querySelector("#grainType").addEventListener("change", previewScheduler.schedule);
+    wrap.querySelector("#grainColor").addEventListener("change", previewScheduler.schedule);
 
     wrap.querySelector("#grainDownloadBtn").addEventListener("click", () => {
-      const canvas = wrap.querySelector("#grainCanvas");
-      if (!canvas.width || !canvas.height) return;
-      downloadCanvasBlob(canvas, "film-grain-photo.png", "image/png", undefined, "Film grain photo downloaded!");
+      exportFullResCanvas(renderGrain, sourceImage, "film-grain-photo.png", "Film grain photo downloaded!", "image/png");
     });
 
     wrap.querySelector("#grainResetBtn").addEventListener("click", () => {
+      previewScheduler.cancel();
       sourceImage = null;
+      previewProxy = null;
       urls.revokeAll();
       currentSourceUrl = null;
       wrap.querySelector("#grainOptions").style.display = "none";
